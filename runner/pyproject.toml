@@ -1,0 +1,15 @@
+# Lint settings for the runner, the same rules as backend/pyproject.toml.
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "jobs"]
+
+[tool.ruff.lint.per-file-ignores]
+# The supervisor's job is to start processes: fixed argument lists, never a shell.
+"supervisor.py" = ["S603"]
+"tests/**" = ["S101", "S108"]  # asserts; /tmp paths are what the probes try to write to

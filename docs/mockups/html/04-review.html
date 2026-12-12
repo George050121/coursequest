@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CourseQuest — Code review</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="mock-banner">Mock-up · fake data · Screen 4 of 8 ·
+  <a href="03-mission.html">← Back</a> · <a href="index.html">All screens</a> · <a href="05-design-review.html">Next →</a></div>
+<header class="top">
+  <a class="logo" href="02-dashboard.html">CourseQuest</a>
+  <span class="muted">M2 · Pull request #7 · Code review</span>
+  <span class="spacer"></span>
+  <span class="pill">New Grad · Level 1</span>
+  <span class="avatar a1">SR</span>
+</header>
+<main>
+  <div class="grid g-side">
+    <div>
+      <div class="card">
+        <div class="row between">
+          <div>
+            <h1>Approved with comments ✅</h1>
+            <p class="sub" style="margin:0">Reviewed by <strong>Rosa Lindqvist</strong> (AI senior engineer) against the M2 rubric.
+              Pass/fail is computed by CourseQuest from the scores below.</p>
+          </div>
+          <div style="text-align:right"><div class="score">4.2<span class="muted" style="font-size:16px"> / 5</span></div>
+            <span class="pill ok">Pass ≥ 3.0</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Rubric</h2>
+        <table>
+          <tr><th style="width:28%">Item</th><th style="width:9%">Score</th><th>Evidence from your pull request</th></tr>
+          <tr>
+            <td><strong>Fix is correct</strong><br><span class="small muted">checked by hidden tests</span></td>
+            <td><span class="pill ok">5</span></td>
+            <td class="small">4 of 4 hidden tests pass (pages cover every result once; stable order; last partial page; empty search).</td>
+          </tr>
+          <tr>
+            <td><strong>Failing test first</strong><br><span class="small muted">Testing</span></td>
+            <td><span class="pill ok">5</span></td>
+            <td><blockquote>"added two tests that failed before the fix and pass now"</blockquote>
+              <span class="small">Confirmed: both tests fail on the original code.</span></td>
+          </tr>
+          <tr>
+            <td><strong>Root cause explained</strong><br><span class="small muted">SQL pagination &amp; joins</span></td>
+            <td><span class="pill ok">4</span></td>
+            <td><blockquote>"pages are 1-based but offset = page * size, so page 1 starts at row 21"</blockquote>
+              <span class="small">Clear. Say why the missing book was never found — it was in the skipped first 20.</span></td>
+          </tr>
+          <tr>
+            <td><strong>Evidence from logs</strong><br><span class="small muted">Debugging from logs</span></td>
+            <td><span class="pill ok">4</span></td>
+            <td><blockquote>"log: "page=1 ... ids=[21..40]""</blockquote>
+              <span class="small">Good — you quoted the log in the PR.</span></td>
+          </tr>
+          <tr>
+            <td><strong>Clear handoff</strong><br><span class="small muted">for the next person</span></td>
+            <td><span class="pill ok">4</span></td>
+            <td><blockquote>"no frontend change needed. Support can tell the customer that search now starts from the first match"</blockquote>
+              <span class="small">Support can act on this without asking you. Next time, also say what you did not check (for example, other endpoints that page results).</span></td>
+          </tr>
+          <tr>
+            <td><strong>Alternatives considered</strong></td>
+            <td><span class="pill warn">3</span></td>
+            <td class="small">No alternative mentioned. For example: should the API take an offset or a cursor instead of a page number?</td>
+          </tr>
+        </table>
+        <p class="small muted">Every quote is checked by code: it must appear word for word in your pull request.
+          Mentor chat is never used as evidence.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Revisit</h2>
+        <div class="source">📘 Week 8 notes · "Pagination with LIMIT and OFFSET"</div>
+        <div class="source">📘 Week 10 notes · "Writing a regression test"</div>
+      </div>
+      <div class="card">
+        <h2>Skills updated</h2>
+        <div class="row between small"><span>SQL pagination &amp; joins</span><span class="pill ok">Solid</span></div>
+        <div class="row between small" style="margin-top:6px"><span>Debugging from logs</span><span class="pill ok">Solid</span></div>
+        <div class="row between small" style="margin-top:6px"><span>Testing</span><span class="pill ok">Strong</span></div>
+      </div>
+      <div class="card">
+        <a class="btn" href="05-design-review.html" style="width:100%;text-align:center">Start M3 · Design review →</a>
+        <div class="row" style="margin-top:10px">
+          <a class="btn ghost small" href="03-mission.html">Improve and resubmit</a>
+          <a class="btn ghost small" href="#">Flag this review</a>
+        </div>
+        <p class="small muted">Flagged reviews go to your instructor, who can change the score.</p>
+      </div>
+      <div class="card">
+        <h3>If a mission is not passed</h3>
+        <p class="small muted">You see "Changes requested", the same rubric with evidence, and what to revisit. Fix and
+          resubmit; your best attempt counts.</p>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

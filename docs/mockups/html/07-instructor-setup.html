@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CourseQuest — Course setup</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="mock-banner">Mock-up · fake data · Screen 7 of 8 ·
+  <a href="06-promotion.html">← Back</a> · <a href="index.html">All screens</a> · <a href="08-instructor-review.html">Next →</a></div>
+<header class="top">
+  <a class="logo" href="index.html">CourseQuest</a>
+  <span class="pill grey">Instructor</span>
+  <span class="spacer"></span>
+  <span class="avatar a4">JT</span>
+</header>
+<main>
+  <div class="steps"><span class="done">✓ Course details</span><span class="on">2 Materials &amp; skills</span><span>3 Join code</span></div>
+  <h1>Set up your course</h1>
+  <p class="sub">Upload your syllabus and course materials once. CourseQuest finds the skills they teach, connects them
+    to the missions, and lets the mentor point students back to your materials.</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <h2>Course materials</h2>
+      <label>Course name</label>
+      <input type="text" value="CS 4xx — Full-Stack Web Development (sample)">
+      <div class="dropzone" style="margin-top:14px">
+        <strong>Drop PDF, Markdown or text files here</strong><br>
+        <span class="small">Up to 10 files, 5 MB each · no student work or personal data</span>
+      </div>
+      <div style="margin-top:12px">
+        <div class="file"><span>📄 syllabus.pdf</span><span class="pill ok">Ready</span></div>
+        <div class="file"><span>📄 week08-pagination.pdf</span><span class="pill ok">Ready</span></div>
+        <div class="file"><span>📄 week09-indexes-explain.md</span><span class="pill ok">Ready</span></div>
+        <div class="file"><span>📄 week10-testing.pdf</span><span class="pill ok">Ready</span></div>
+      </div>
+      <p class="small muted" style="margin-top:12px">Text inside these files is treated as course content only. It cannot
+        change how CourseQuest grades students.</p>
+    </div>
+
+    <div class="card">
+      <div class="row between">
+        <h2>Skills found</h2>
+        <span class="pill">Suggested by AI · please check</span>
+      </div>
+      <table>
+        <tr><th></th><th>Skill</th><th>Found in</th><th>Mission</th></tr>
+        <tr><td><input type="checkbox" checked></td><td>REST API design</td><td class="small muted">syllabus.pdf p.1</td><td>M1</td></tr>
+        <tr><td><input type="checkbox" checked></td><td>React state &amp; forms</td><td class="small muted">syllabus.pdf p.1</td><td>M1</td></tr>
+        <tr><td><input type="checkbox" checked></td><td>SQL pagination &amp; joins</td><td class="small muted">week08-pagination.pdf p.3</td><td>M2</td></tr>
+        <tr><td><input type="checkbox" checked></td><td>Debugging from logs</td><td class="small muted">week10-testing.pdf p.6</td><td>M2</td></tr>
+        <tr><td><input type="checkbox" checked></td><td>Testing</td><td class="small muted">week10-testing.pdf p.1</td><td>M1, M2</td></tr>
+        <tr><td><input type="checkbox" checked></td><td>Database indexes &amp; caching</td><td class="small muted">week09-indexes-explain.md §1</td><td>M3</td></tr>
+        <tr><td><input type="checkbox"></td><td style="text-decoration:line-through;color:var(--muted)">Late-day policy</td><td class="small muted">syllabus.pdf p.3</td><td>—</td></tr>
+      </table>
+      <div class="row" style="margin-top:10px">
+        <input type="text" placeholder="Add a skill…" style="flex:1">
+        <a class="btn ghost small" href="#">Add</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row between">
+      <div>
+        <h2>Join code</h2>
+        <p class="muted small" style="margin:0">Share it with your students. They see only this course; you see only students who joined it.</p>
+      </div>
+      <div class="joincode">FSW-7Q4K</div>
+      <a class="btn" href="08-instructor-review.html">Publish course →</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

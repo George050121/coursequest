@@ -1,0 +1,26 @@
+ShelfShare · search latency (GET /search) · weekly, production
+Source: monitoring dashboard export. Times in milliseconds.
+
+week of      listings   searches/day   p50    p95
+2026-08-24     21,400         9,800    180    610
+2026-08-31     34,900        14,200    290    980
+2026-09-07     43,700         6,100    350   1,240
+2026-10-05     46,200         2,300    360   1,310
+2026-11-02     48,900         2,700    390   1,560
+2026-11-16     50,300         3,100    410   1,800
+
+Target: p95 under 500 ms.
+
+Top search queries, week of 2026-08-31 (start of term)
+query              share of searches
+calculus                 14%
+organic chemistry        11%
+physics                   9%
+statistics                8%
+linear algebra            6%
+microeconomics            5%
+psychology                4%
+biology                   4%
+(top 8 together)         61%
+
+Database: MySQL 8. No index on listings.title.

@@ -1,0 +1,6 @@
+# What ShelfShare needs to run its tests and its app (missions/shelfshare/README.md), plus the
+# grader's HTTP client. Same versions as the backend.
+fastapi==0.115.6
+uvicorn==0.34.0
+httpx==0.28.1
+pytest==8.3.4

@@ -1,0 +1,255 @@
+/*
+ * Design tokens for CourseQuest (v2, "handbook"). Every colour on every screen comes from here.
+ *
+ * Contrast: every text colour is at least 4.5:1 on --page, --surface and --raised in all four
+ * appearances (light, dark, and Increase Contrast in both), and dark secondary text is at least
+ * 7:1. Syntax colours are at least 4.5:1 on the code background and on both diff tints.
+ * `npm run lint` checks this (scripts/check-design.mjs), so run it after changing a colour.
+ *
+ * The brand colour is the highlighter, --marker. It marks a student's own words and nothing
+ * else (base.css styles <mark>). Buttons are ink.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Type. The grotesk is the interface and the AI characters, the serif is words that people
+     wrote, the mono is IDs, file paths and terminal output. */
+  --font-ui: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --font-voice: 'Source Serif 4 Variable', Georgia, serif;
+  --font-mono: 'Commit Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Type scale, in rem so the browser's text size setting scales it. Nothing is below 13 px.
+     The H1 also follows the column it sits in, so its bound last phrase ("a made-up company.")
+     always fits on one line: 10vw on phones, 2.5vw in the two-column hero. It never goes below
+     1.75rem, so a larger text size setting never makes it smaller. */
+  --text-h1: max(1.75rem, min(10vw - 0.3125rem, clamp(2.25rem, 0.75rem + 2.5vw, 3rem)));
+  --text-h2: clamp(1.625rem, 1.2rem + 1vw, 2rem);
+  --text-subhead: 1.5rem; /* 24 px: sub-sections, the promotion rule */
+  --text-score: 1.75rem; /* 28 px: the total of a review */
+  --text-title: 1.3125rem; /* 21 px: sheet titles, single scores */
+  --text-h3: 1.1875rem; /* 19 px */
+  --text-lead: 1.1875rem; /* 19 px */
+  --text-quote: 1.125rem; /* 18 px: quoted words, the hero review */
+  --text-body: 1.0625rem; /* 17 px */
+  --text-compact: 1rem; /* 16 px: buttons, navigation, ledgers */
+  --text-small: 0.9375rem; /* 15 px: captions and notes */
+  --text-label: 0.875rem; /* 14 px: labels, sheet bars, tags */
+  --text-code: 0.84375rem; /* 13.5 px */
+  --leading-body: 1.55;
+  --weight-head: 600;
+  --tracking-head: -0.006em;
+
+  /* Space: one scale, each step named by its size in px at the default text size. */
+  --space-4: 0.25rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-48: 3rem;
+  --space-64: 4rem;
+  --space-96: 6rem;
+  --space-128: 8rem;
+
+  /* Layout: a 12-column grid, 24 px apart, on a page at most 1296 px wide (gutters included). */
+  --page-max: 1296px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --column-gap: 1.5rem;
+
+  /* Shape */
+  --radius-tag: 4px;
+  --radius-control: 6px;
+  --radius-frame: 8px;
+
+  /* Sizes: pointer targets (at least 44 px; the primary button is 48 px) and avatars. The avatar
+     is 40 px at the default text size and grows with it, so its initials stay inside. */
+  --target: 44px;
+  --target-primary: 48px;
+  --avatar-size: 2.5rem;
+
+  /* The double rule above a total, the bookkeeping sign for a computed result. */
+  --rule-total: 3px double var(--rule-frame);
+
+  /* Motion: only the button press, and nothing under Reduce Motion. */
+  --duration: 150ms;
+  --ease: ease-out;
+
+  /* Colour, light */
+  --page: #FFFFFF;
+  --surface: #F1F2EF;
+  --raised: #FFFFFF;
+  --code-bg: #FFFFFF;
+  --text: #1B1C1A;
+  --text-2: #575954;
+  --rule: #D5D8D1;
+  --rule-table: #C4C8C0;
+  --rule-frame: #A3A79F;
+  --rule-strong: #868982;
+  --ink-fill: #1B1C1A;
+  --on-ink: #FFFFFF;
+  --link: #1B1C1A;
+  --focus: #1B1C1A;
+  --marker: #F5F575;
+  --on-marker: #1B1C1A;
+  --success: #007C45;
+  --warning: #995F2C;
+  --danger: #C23F30;
+  /* Code and diff views of the app screens; not used on the home page. */
+  --diff-add-bg: #E6F3F2;
+  --diff-del-bg: #F4E2DA;
+  --diff-add-gutter: #C2E1DF;
+  --diff-del-gutter: #ECCBBE;
+  --syntax-keyword: #B03F35;
+  --syntax-string: #277421;
+  --syntax-number: #925728;
+  --syntax-function: #1F65B9;
+  --syntax-type: #885386;
+  --syntax-property: #2A6E7B;
+  --syntax-comment: #666661;
+  --syntax-operator: #656561;
+  --syntax-meta: #4A697F;
+  --syntax-invalid: #B03F35;
+}
+
+/* Phones: a shorter measure, so slightly smaller lead and quotes and tighter leading. */
+@media (max-width: 40em) {
+  :root {
+    --text-lead: 1.125rem;
+    --text-quote: 1.0625rem;
+    --leading-body: 1.5;
+  }
+}
+
+/* 360 px and narrower: 16 px body text. */
+@media (max-width: 22.5em) {
+  :root {
+    --text-body: 1rem;
+  }
+}
+
+/* Very large text on a small phone (below 12em, which is 384 px at 200% text size, and narrower
+   than any phone at the default size): a narrower page margin, so long bound phrases such as
+   "Dev Kapoor (AI)" still fit on a line. Sheets, steps and the chat change at the same width
+   (components.css). */
+@media (max-width: 12em) {
+  :root {
+    --gutter: 0.75rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* The dark highlighter is a toned lemon with ink text: the light lemon glares on a dark
+       page, and an olive reads as a brown box. */
+    --page: #161716;
+    --surface: #1E1F1D;
+    --raised: #262725;
+    --code-bg: #1A1B19;
+    --text: #ECEDE9;
+    --text-2: #B6B8B3;
+    --rule: #343633;
+    --rule-table: #454843;
+    --rule-frame: #5A5D58;
+    --rule-strong: #767973;
+    --ink-fill: #ECEDE9;
+    --on-ink: #161716;
+    --link: #ECEDE9;
+    --focus: #ECEDE9;
+    --marker: #D9D45A;
+    --on-marker: #161716;
+    --success: #579F68;
+    --warning: #B5882A;
+    --danger: #E36C61;
+    --diff-add-bg: #163431;
+    --diff-del-bg: #3C2A21;
+    --diff-add-gutter: #124A46;
+    --diff-del-gutter: #623A2A;
+    --syntax-keyword: #F66E5C;
+    --syntax-string: #68A861;
+    --syntax-number: #D28722;
+    --syntax-function: #649CDA;
+    --syntax-type: #CD7DCA;
+    --syntax-property: #17A7B4;
+    --syntax-comment: #989993;
+    --syntax-operator: #989994;
+    --syntax-meta: #7D9DB4;
+    --syntax-invalid: #F66F59;
+  }
+}
+
+/* Increase Contrast: darker text and lines, syntax colours at least 7:1. */
+@media (prefers-contrast: more) {
+  :root {
+    --page: #FFFFFF;
+    --surface: #F1F2EF;
+    --raised: #FFFFFF;
+    --code-bg: #FFFFFF;
+    --text: #000000;
+    --text-2: #2F312D;
+    --rule: #767973;
+    --rule-table: #5F625B;
+    --rule-frame: #4A4D47;
+    --rule-strong: #4A4D47;
+    --ink-fill: #000000;
+    --on-ink: #FFFFFF;
+    --link: #000000;
+    --focus: #000000;
+    --marker: #F5F575;
+    --on-marker: #000000;
+    --success: #005C4F;
+    --warning: #804000;
+    --danger: #A40900;
+    --diff-add-bg: #DBEEEC;
+    --diff-del-bg: #F0D6CB;
+    --diff-add-gutter: #A9D6D2;
+    --diff-del-gutter: #E4B7A4;
+    --syntax-keyword: #8C0600;
+    --syntax-string: #045000;
+    --syntax-number: #663800;
+    --syntax-function: #00428A;
+    --syntax-type: #6F256E;
+    --syntax-property: #004B4E;
+    --syntax-comment: #44443F;
+    --syntax-operator: #444440;
+    --syntax-meta: #304757;
+    --syntax-invalid: #8C0600;
+  }
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --page: #0F100F;
+    --surface: #171816;
+    --raised: #1E1F1D;
+    --code-bg: #121311;
+    --text: #FFFFFF;
+    --text-2: #D3D5CF;
+    --rule: #7C7F78;
+    --rule-table: #8E918A;
+    --rule-frame: #A3A69F;
+    --rule-strong: #A3A69F;
+    --ink-fill: #FFFFFF;
+    --on-ink: #000000;
+    --link: #FFFFFF;
+    --focus: #FFFFFF;
+    --marker: #D9D45A;
+    --on-marker: #000000;
+    --success: #7DB688;
+    --warning: #D0A348;
+    --danger: #FF8398;
+    --diff-add-bg: #0E3834;
+    --diff-del-bg: #44291E;
+    --diff-add-gutter: #0A5753;
+    --diff-del-gutter: #7B432D;
+    --syntax-keyword: #FFABA2;
+    --syntax-string: #8ED176;
+    --syntax-number: #FCB152;
+    --syntax-function: #A2C1FF;
+    --syntax-type: #F2A9EB;
+    --syntax-property: #72D0D0;
+    --syntax-comment: #BFC0BA;
+    --syntax-operator: #BFC0BB;
+    --syntax-meta: #A3C4DD;
+    --syntax-invalid: #FFABA3;
+  }
+}

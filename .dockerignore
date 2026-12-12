@@ -1,0 +1,11 @@
+# Applies to builds that use the repository root as context (nginx/Dockerfile).
+.git
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/.pytest_cache
+docs
+eval
+.env
+.env.*

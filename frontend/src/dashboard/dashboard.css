@@ -1,0 +1,245 @@
+/* Screen 2, the office dashboard (DashboardPage.tsx): the course and the next step, the missions
+   as one table across the page, then the promotion rule on the left and the skills and the team
+   beside it. Built like the home page's missions table and promotion excerpt, from rules. */
+
+.dashboard .lead {
+  margin-top: var(--space-24);
+}
+
+.dashboard .lead + .form-actions {
+  margin-top: var(--space-32);
+}
+
+.dashboard .subhead {
+  margin-top: 0;
+}
+
+.dashboard .dash-missions {
+  margin-top: var(--space-48);
+  padding-top: var(--space-32);
+  border-top: 1px solid var(--rule-frame);
+}
+
+.dashboard .dash-pass-rule {
+  max-width: 46rem;
+  margin-top: var(--space-16);
+}
+
+.dashboard .dash-text {
+  margin-top: var(--space-8);
+  color: var(--text-2);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.dashboard .dash-none {
+  color: var(--text-2);
+}
+
+/* ---------- The missions ---------- */
+
+.dashboard .mission-table {
+  width: 100%;
+  margin-top: var(--space-16);
+  border-collapse: collapse;
+}
+
+.dashboard .mission-table th,
+.dashboard .mission-table td {
+  padding: var(--space-24) var(--space-24) var(--space-24) 0;
+  border-bottom: 1px solid var(--rule-table);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.dashboard .mission-table thead th {
+  padding-block: 0 var(--space-8);
+  border-bottom-color: var(--rule-frame);
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+
+.dashboard .mission-table th:last-child,
+.dashboard .mission-table td:last-child {
+  padding-right: 0;
+}
+
+.dashboard .mission-table .num {
+  text-align: right;
+}
+
+.dashboard .mission-key {
+  font-size: var(--text-h3);
+  font-weight: 600;
+}
+
+.dashboard .mission-link,
+.dashboard .mission-what strong {
+  font-size: var(--text-quote);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.dashboard .mission-link {
+  text-underline-offset: 4px;
+}
+
+.dashboard .mission-about {
+  display: block;
+  max-width: 46ch;
+  margin-top: var(--space-4);
+  color: var(--text-2);
+}
+
+.dashboard .mission-about .mono {
+  margin-right: var(--space-4);
+}
+
+.dashboard .mission-time,
+.dashboard .mission-status,
+.dashboard .mission-score {
+  white-space: nowrap;
+}
+
+.dashboard .mission-score strong {
+  font-size: var(--text-title);
+  font-weight: 600;
+}
+
+.dashboard .mission-score .unit {
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+/* The review behind a score: a link under it, at the score's edge. */
+.dashboard .mission-review {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Under 760 px each mission becomes a block: its key and title, what you do, then the time,
+   status and score on one wrapping line. The column headings stay for screen readers only. */
+@media (max-width: 47.5em) {
+  .dashboard .mission-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .dashboard .mission-table,
+  .dashboard .mission-table tbody {
+    display: block;
+  }
+
+  .dashboard .mission-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-8) var(--space-16);
+    padding-block: var(--space-16);
+    border-bottom: 1px solid var(--rule-table);
+  }
+
+  .dashboard .mission-table th,
+  .dashboard .mission-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .dashboard .mission-key {
+    font-size: var(--text-body);
+  }
+
+  .dashboard .mission-what {
+    flex: 1 1 0;
+    min-width: 12em;
+  }
+
+  .dashboard .mission-time,
+  .dashboard .mission-status,
+  .dashboard .mission-score {
+    white-space: normal;
+  }
+
+  .dashboard .mission-time {
+    flex-basis: 100%;
+    color: var(--text-2);
+  }
+
+  .dashboard .mission-table .num {
+    text-align: left;
+  }
+
+  .dashboard .mission-review {
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- Beside the promotion rule ---------- */
+
+.dashboard .rule-statement {
+  margin-top: var(--space-16);
+}
+
+.dashboard .page-grid .ledger {
+  margin-top: var(--space-24);
+}
+
+.dashboard .page-grid .note {
+  margin-top: var(--space-24);
+}
+
+.dashboard .dash-side > section + section {
+  margin-top: var(--space-32);
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--rule-table);
+}
+
+.dashboard .dash-side .ledger {
+  margin-top: var(--space-16);
+}
+
+.dashboard .dash-people {
+  margin-top: var(--space-8);
+}
+
+.dashboard .dash-people > li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding-block: var(--space-16);
+  border-bottom: 1px solid var(--rule-table);
+}
+
+.dashboard .dash-people > li:last-child {
+  border-bottom: 0;
+}
+
+.dashboard .dash-person {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-8);
+  align-items: baseline;
+}
+
+.dashboard .dash-person strong {
+  font-weight: 600;
+}
+
+.dashboard .dash-person span {
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+.dashboard .dash-person + .dash-text {
+  margin-top: var(--space-4);
+}
+
+.dashboard .dash-review-link {
+  margin-top: var(--space-16);
+}

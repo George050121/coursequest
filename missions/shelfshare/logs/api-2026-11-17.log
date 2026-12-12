@@ -1,0 +1,18 @@
+13:58:02 INFO  GET /users/me 200 user=311 4ms
+13:58:05 INFO  GET /listings/88 200 4ms
+13:58:41 INFO  POST /listings 201 user=311 id=53 9ms
+13:59:10 INFO  GET /search?q=organic&page=1 200 ids=[61..80] n=20 412ms
+13:59:30 INFO  GET /users/207/listings 200 n=3 6ms
+14:00:02 WARN  GET /listings/9000 404 3ms
+14:00:47 INFO  GET /search?q=linguistics&page=1 200 ids=[] n=0 388ms
+14:01:15 INFO  GET /users/me 200 user=148 3ms
+14:01:52 INFO  GET /listings/12 200 4ms
+14:02:11 INFO  GET /search?q=calculus&page=1 200 ids=[21..40] n=20 402ms
+14:02:19 INFO  GET /search?q=calculus&page=2 200 ids=[41..52] n=12 395ms
+14:02:25 INFO  GET /listings/44 200 4ms
+14:02:40 INFO  GET /search?q=calculus&page=1 200 ids=[22,21,23..40] n=20 417ms
+14:02:58 WARN  POST /listings 401 6ms
+14:03:20 INFO  GET /search?q=physics&page=1 200 ids=[] n=0 391ms
+14:03:44 INFO  GET /users/me 200 user=311 3ms
+14:04:09 INFO  GET /search?q=chemistry&page=2 200 ids=[121..140] n=20 420ms
+14:04:31 INFO  GET /listings/53 200 4ms

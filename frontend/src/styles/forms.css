@@ -1,0 +1,270 @@
+/* Forms, shared by every screen that has one (Field, PasswordField and FormAlert in components/).
+   A field is its label, an optional hint, the error, then the control: the order the GOV.UK
+   Design System uses, so the error is read before the field. Controls are 48 px tall, as tall as
+   the ink button, with a 1 px --rule-strong border (at least 3:1 on the page, which the design
+   check tests). */
+
+.form {
+  max-width: 30rem;
+}
+
+.field {
+  margin-top: var(--space-24);
+}
+
+.form > .field:first-child {
+  margin-top: var(--space-32);
+}
+
+fieldset.field {
+  min-width: 0;
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field-label {
+  display: block;
+  padding: 0;
+  font-size: var(--text-compact);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.field-hint {
+  margin-top: var(--space-4);
+  color: var(--text-2);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.field-error {
+  margin-top: var(--space-4);
+  color: var(--danger);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* A link inside an error ("Sign in instead") keeps the error's colour, underlined. */
+.field-error a {
+  color: inherit;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: var(--target-primary);
+  margin-top: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-body);
+  line-height: 1.4;
+}
+
+/* The ring sits on the border, so it reads as the field's own edge. */
+.input:focus-visible {
+  outline-offset: 0;
+}
+
+/* An error makes the border 2 px and red; the padding gives back the extra pixel, so nothing
+   moves. The words above the field say what is wrong. */
+.input[aria-invalid='true'] {
+  padding: calc(var(--space-8) - 1px) calc(var(--space-12) - 1px);
+  border: 2px solid var(--danger);
+}
+
+/* Codes, such as a join code: the mono face, larger and spaced, so 8 and B or 5 and S differ
+   and the code can be checked against the one on the board at a glance. */
+.input-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-title);
+  font-variant-ligatures: none;
+  letter-spacing: 0.14em;
+}
+
+/* A button inside the input's right end (PasswordField's Show). It covers the input's full
+   height, so it is a 46 px target, and the input leaves room for it. */
+.input-with-action {
+  position: relative;
+  margin-top: var(--space-8);
+}
+
+.input-with-action > .input {
+  margin-top: 0;
+  padding-right: 5rem;
+}
+
+.input-with-action > .input[aria-invalid='true'] {
+  padding-right: calc(5rem - 1px);
+}
+
+.input-action {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  min-width: 4.5rem;
+  padding: 0 var(--space-16);
+  border: 0;
+  border-left: 1px solid var(--rule-table);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.input-action:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.input-action:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Two choices side by side, such as Student and Instructor: each a framed tile with its radio,
+   name and one line about it. The label covers the whole tile, so the tile is the target. The
+   chosen tile's frame turns 2 px ink, and the focus ring goes round the tile. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-12);
+  margin-top: var(--space-8);
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-12);
+  align-content: start;
+  padding: var(--space-12) var(--space-16) var(--space-16);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+}
+
+.tile:has(input:checked) {
+  padding: calc(var(--space-12) - 1px) calc(var(--space-16) - 1px) calc(var(--space-16) - 1px);
+  border: 2px solid var(--text);
+}
+
+.tile:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Above the label's cover, so a click on the radio itself reaches the radio. */
+.tile input {
+  position: relative;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--ink-fill);
+}
+
+.tile input:focus-visible {
+  outline: none;
+}
+
+.tile label {
+  font-size: var(--text-compact);
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.tile label::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.tile-hint {
+  grid-column: 2;
+  margin-top: var(--space-4);
+  color: var(--text-2);
+  font-size: var(--text-label);
+  line-height: 1.4;
+}
+
+/* A problem with the whole form, between two red rules. */
+.form-alert {
+  margin-top: var(--space-32);
+  padding-block: var(--space-12) var(--space-16);
+  border-block: 1px solid var(--danger);
+}
+
+.form-alert > p + p {
+  margin-top: var(--space-4);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-24);
+  margin-top: var(--space-32);
+}
+
+/* "Signing in…" beside the button while it waits. Always rendered, so screen readers hear it. */
+.form-busy {
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+.form-busy:empty {
+  display: none;
+}
+
+/* "Already have an account? Sign in", under the title of a sign-in or sign-up form. */
+.form-switch {
+  margin-top: var(--space-8);
+  color: var(--text-2);
+}
+
+.form-switch a {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* The sentence under the title of a short form, such as the join form. */
+.form-intro {
+  margin-top: var(--space-8);
+  color: var(--text-2);
+}
+
+/* A message about what just happened, such as "You have signed out". */
+.form-message {
+  margin-top: var(--space-24);
+}
+
+/* An aside under the form, under a 1 px rule, like .note. */
+.form-note {
+  max-width: 30rem;
+  margin-top: var(--space-32);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--rule);
+  color: var(--text-2);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+@media (forced-colors: active) {
+  .input[aria-invalid='true'] {
+    border-color: Mark;
+  }
+
+  .tile:has(input:checked) {
+    border-color: Highlight;
+  }
+}

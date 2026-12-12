@@ -1,0 +1,624 @@
+/* Home page layout, scoped under .home (the page's root, in App.tsx), so none of it reaches
+   another screen. Shared parts are in styles/: the grid and sections in base.css, the building
+   blocks (sheet, ledger, status, ...) in components.css.
+   Widths: the 6/6 spread starts at 900 px (56.25em); phones are 640 px (40em) and narrower. */
+
+/* ---------- Header ---------- */
+
+.home .site-header {
+  border-bottom: 1px solid var(--rule);
+  background: var(--page);
+}
+
+.home .site-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-32);
+  min-height: 64px;
+}
+
+.home .brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  color: var(--text);
+}
+
+.home .nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-32);
+}
+
+.home .nav-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  margin-inline: calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
+  color: var(--text);
+  font-size: var(--text-compact);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.home .nav-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+/* ---------- Sections ---------- */
+
+/* More room before the instructors band than between the student sections. */
+.home .section-before-band {
+  padding-bottom: var(--space-128);
+}
+
+/* ---------- Hero ---------- */
+
+.home .hero {
+  padding-block: var(--space-64) var(--space-96);
+}
+
+/* Narrow screens read top to bottom: text, review, cast. */
+.home .hero-grid {
+  display: grid;
+  grid-template-areas:
+    'text'
+    'review'
+    'cast';
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-48);
+}
+
+.home .hero-text {
+  grid-area: text;
+  max-width: 40em;
+}
+
+/* The review sheet on its own line stays a readable width. */
+.home .hero-review {
+  grid-area: review;
+  max-width: 40rem;
+}
+
+.home .hero-cast {
+  grid-area: cast;
+  max-width: 40rem;
+}
+
+.home .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-32);
+  margin-top: var(--space-32);
+}
+
+/* Subgrid starts every name one column gap after the longest role. */
+.home .cast-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--space-32);
+  margin-top: var(--space-8);
+  border-bottom: 1px solid var(--rule-frame);
+}
+
+.home .cast-list > div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding-block: var(--space-8);
+  border-top: 1px solid var(--rule-table);
+}
+
+.home .cast-list > div:first-child {
+  border-top-color: var(--rule-frame);
+}
+
+.home .cast-list dt {
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+.home .cast-list dd {
+  font-weight: 500;
+}
+
+.home .cast-note {
+  max-width: 38em;
+  margin-top: var(--space-12);
+  color: var(--text-2);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+@media (min-width: 56.25em) {
+  .home .hero-grid {
+    grid-template-areas:
+      'text review'
+      'cast review';
+    grid-template-rows: auto 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--column-gap);
+    row-gap: 0;
+    align-items: start;
+  }
+
+  .home .hero-text,
+  .home .hero-cast {
+    max-width: none;
+    padding-right: var(--column-gap);
+  }
+
+  .home .hero-cast {
+    margin-top: var(--space-48);
+  }
+
+  /* The sheet's top edge meets the cap height of the H1. */
+  .home .hero-review {
+    max-width: none;
+    margin-top: calc(var(--text-h1) * 0.18);
+  }
+}
+
+/* From 1080 px the cast list ends where the review sheet ends, and both captions start on one
+   line. Subgrid shares the rows: the sheet spans rows 1 and 2, the captions sit in row 3. */
+@media (min-width: 67.5em) {
+  .home .hero-grid {
+    grid-template-areas:
+      'text review'
+      'cast review'
+      'cast review';
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .home .hero-review,
+  .home .hero-cast {
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+
+  .home .hero-review > .sheet {
+    grid-row: 1 / 3;
+  }
+
+  .home .hero-review > figcaption {
+    grid-row: 3;
+  }
+
+  .home .hero-cast > .cast {
+    align-self: end;
+  }
+}
+
+/* ---------- How a mission works ---------- */
+
+.home .ticket-quote {
+  margin-top: var(--space-12);
+}
+
+.home .sheet-label + .ticket-quote {
+  margin-top: var(--space-8);
+}
+
+.home .missions-table {
+  width: 100%;
+  margin-top: var(--space-4);
+  border-collapse: collapse;
+}
+
+.home .missions-table caption {
+  padding: var(--space-4) 0 var(--space-24);
+  caption-side: top;
+  color: var(--text-2);
+  text-align: left;
+}
+
+.home .missions-table th,
+.home .missions-table td {
+  padding: var(--space-24) var(--space-24) var(--space-24) 0;
+  border-bottom: 1px solid var(--rule-table);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.home .missions-table thead th {
+  padding-block: 0 var(--space-8);
+  border-bottom-color: var(--rule-frame);
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+
+.home .missions-table .mission-id {
+  font-size: var(--text-h3);
+  font-weight: 600;
+}
+
+.home .mission-ticket {
+  white-space: nowrap;
+}
+
+.home .mission-what strong {
+  display: block;
+  font-size: var(--text-quote);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.home .mission-what span {
+  display: block;
+  max-width: 46ch;
+  margin-top: var(--space-4);
+  color: var(--text-2);
+}
+
+.home .missions-table .time {
+  padding-right: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.home .missions-table .time .status {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-4);
+  font-weight: 500;
+}
+
+.home .missions-table tfoot th,
+.home .missions-table tfoot td {
+  padding-block: var(--space-16) 0;
+  border-top: var(--rule-total);
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+/* Under 760 px each mission becomes a stacked block. The column headings are hidden from sight
+   (not from screen readers), like .visually-hidden. */
+@media (max-width: 47.5em) {
+  .home .missions-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .home .missions-table,
+  .home .missions-table caption,
+  .home .missions-table tbody,
+  .home .missions-table tfoot {
+    display: block;
+  }
+
+  .home .missions-table caption {
+    padding-bottom: var(--space-8);
+  }
+
+  .home .missions-table tr {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: var(--space-4) var(--space-12);
+    padding-block: var(--space-16);
+    border-bottom: 1px solid var(--rule-table);
+  }
+
+  .home .missions-table th,
+  .home .missions-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  /* M3 has no ticket: its cell holds only "No ticket" for screen readers, so it takes no grid
+     track and leaves no double gap. */
+  .home .missions-table .mission-ticket-none {
+    position: absolute;
+  }
+
+  .home .missions-table .mission-id {
+    font-size: var(--text-body);
+  }
+
+  .home .mission-type {
+    color: var(--text-2);
+  }
+
+  .home .mission-what {
+    grid-column: 1 / -1;
+    margin-top: var(--space-4);
+  }
+
+  .home .missions-table .time {
+    grid-column: 1 / -1;
+    color: var(--text-2);
+    text-align: left;
+    white-space: normal;
+  }
+
+  .home .missions-table .time .status {
+    display: inline-flex;
+    margin-top: 0;
+    margin-left: var(--space-12);
+  }
+
+  .home .missions-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  /* The label is never narrower than its longest word, so at a large text size "In total" wraps
+     beside the time instead of running into it. */
+  .home .missions-table tfoot tr {
+    grid-template-columns: minmax(min-content, 1fr) auto;
+    padding: var(--space-16) 0 0;
+    border-top: var(--rule-total);
+    border-bottom: 0;
+  }
+
+  .home .missions-table tfoot th,
+  .home .missions-table tfoot td {
+    padding: 0;
+    border: 0;
+  }
+
+  .home .missions-table tfoot .time {
+    grid-column: auto;
+    color: var(--text);
+    text-align: right;
+  }
+}
+
+/* ---------- Who you'll work with ---------- */
+
+/* Each person is a row of the page grid: who they are and their line in columns 1 to 6, what
+   they do in 7 to 12. */
+.home .people {
+  margin-top: var(--space-48);
+  border-bottom: 1px solid var(--rule-table);
+}
+
+.home .people > li {
+  padding-block: var(--space-24) var(--space-32);
+  border-top: 1px solid var(--rule-table);
+}
+
+.home .person-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.home .person-role {
+  color: var(--text-2);
+  line-height: 1.3;
+}
+
+/* A character's typical line, its opening quotation mark hanging in the margin. */
+.home .says {
+  max-width: 24em;
+  margin-top: var(--space-12);
+  margin-left: calc(var(--avatar-size) + var(--space-16));
+  font-size: var(--text-quote);
+  line-height: 1.45;
+  text-indent: -0.42em;
+}
+
+.home .person-does {
+  max-width: 38em;
+  margin-top: var(--space-12);
+}
+
+@media (min-width: 56.25em) {
+  .home .person-does {
+    margin-top: 0;
+  }
+}
+
+/* ---------- How promotion works ---------- */
+
+.home .rule-statement {
+  margin-top: var(--space-32);
+}
+
+.home .notes > li {
+  padding-block: var(--space-16);
+  border-top: 1px solid var(--rule-table);
+}
+
+.home .notes > li:first-child {
+  border-top: 0;
+}
+
+@media (min-width: 56.25em) {
+  /* The sheet's top edge meets the cap height of the H2. */
+  .home .promotion-sheet {
+    grid-row: 1;
+    margin-top: calc(var(--text-h2) * 0.22);
+  }
+}
+
+/* ---------- For instructors: the page's only band ---------- */
+
+.home .band {
+  padding-block: var(--space-48) var(--space-96);
+  border-top: 1px solid var(--rule-frame);
+  background: var(--surface);
+}
+
+.home .band .section-grid {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.home .points > li {
+  padding-block: var(--space-16) var(--space-24);
+  border-top: 1px solid var(--rule-table);
+}
+
+.home .points p {
+  margin-top: var(--space-4);
+}
+
+/* ---------- Footer ---------- */
+
+.home .site-footer {
+  border-top: 1px solid var(--rule);
+}
+
+.home .footer-grid {
+  row-gap: var(--space-24);
+  padding-block: var(--space-32) var(--space-48);
+  color: var(--text-2);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.home .footer-grid .col-text p + p {
+  margin-top: var(--space-8);
+}
+
+.home .server-status .small-heading {
+  color: var(--text);
+}
+
+.home .server-status-state {
+  margin-top: var(--space-4);
+}
+
+/* The word in the text colour, the shape in the status colour. */
+.home .server-status-state .status {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.home .server-status-state .status-shape {
+  color: var(--status-colour);
+}
+
+@media (forced-colors: active) {
+  .home .server-status-state .status-shape {
+    color: CanvasText;
+  }
+}
+
+.home .server-status-help {
+  margin-top: var(--space-4);
+  color: var(--text);
+}
+
+.home .server-status-reason {
+  margin-top: var(--space-4);
+  font-size: var(--text-label);
+}
+
+.home .server-status .button {
+  margin-top: var(--space-12);
+}
+
+.home .legend {
+  margin-top: var(--space-16);
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 40em) {
+  .home .site-header-inner {
+    padding-block: var(--space-8) var(--space-4);
+  }
+
+  .home .nav-links {
+    gap: 0 var(--space-24);
+  }
+
+  .home .hero {
+    padding-block: var(--space-32) var(--space-64);
+  }
+
+  .home .hero-grid {
+    row-gap: var(--space-32);
+  }
+
+  .home .hero-actions {
+    margin-top: var(--space-24);
+  }
+
+  .home .cast-list {
+    column-gap: var(--space-16);
+  }
+
+  .home .section-before-band {
+    padding-bottom: var(--space-96);
+  }
+
+  .home .band {
+    padding-block: var(--space-32) var(--space-64);
+  }
+
+  .home .notes > li,
+  .home .points > li {
+    padding-block: var(--space-12) var(--space-16);
+  }
+
+  .home .missions-table caption {
+    padding-bottom: var(--space-4);
+  }
+
+  .home .people {
+    margin-top: var(--space-24);
+  }
+
+  .home .people > li {
+    padding-block: var(--space-16) var(--space-24);
+  }
+
+  .home .says {
+    margin-left: 0;
+  }
+
+  .home .footer-grid {
+    row-gap: var(--space-16);
+    padding-block: var(--space-24) var(--space-32);
+  }
+}
+
+@media (max-width: 22.5em) {
+  .home .nav-links {
+    gap: 0 var(--space-16);
+  }
+
+  .home .nav-links a {
+    font-size: var(--text-small);
+  }
+}
+
+/* ---------- Very large text on a small phone ---------- */
+
+/* Below 17em (408 px at 150% text size, and narrower than any phone at the default size) each
+   role goes above its name, so "Senior engineer" beside a name bound to "(AI)" cannot push the
+   page sideways. The list stays a <dl>: only its grid changes. Ledgers stack at the same width
+   (components.css). */
+@media (max-width: 17em) {
+  .home .cast-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Below 14em (448 px at 200% text size) a mission's type goes on its own line, under its ID and
+   ticket, instead of past the edge of the screen, and each person's avatar goes above their name,
+   which no longer fits beside an avatar that grows with the text. */
+@media (max-width: 14em) {
+  .home .missions-table .mission-type {
+    grid-column: 1 / -1;
+  }
+
+  .home .person-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

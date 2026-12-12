@@ -1,0 +1,259 @@
+/* Screen 8, the instructor's review (AttemptsPage.tsx, AttemptPage.tsx): the course's attempts as
+   one table across the page with a filter above it, then one attempt with its record on the left
+   and what the instructor can do beside it. */
+
+.instructor .lead {
+  max-width: 46rem;
+  margin-top: var(--space-24);
+}
+
+.instructor .lead + .form-actions,
+.instructor .course-facts + .form-actions {
+  margin-top: var(--space-16);
+}
+
+.instructor .subhead {
+  margin-top: 0;
+}
+
+.instructor .instructor-none,
+.instructor .attempt-email {
+  color: var(--text-2);
+}
+
+.instructor .attempt-email {
+  display: block;
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- The list ---------- */
+
+.instructor .instructor-attempts {
+  margin-top: var(--space-48);
+  padding-top: var(--space-32);
+  border-top: 1px solid var(--rule-frame);
+}
+
+/* The filter: links in a row, the one shown marked with an ink bar, as the workspace marks its
+   open tab. */
+.instructor .attempt-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-24);
+  margin: var(--space-16) 0 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--rule-table);
+}
+
+.instructor .attempt-filters a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 3px solid transparent;
+  color: var(--text-2);
+  font-size: var(--text-compact);
+  text-decoration: none;
+}
+
+.instructor .attempt-filters a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.instructor .attempt-filters a[aria-current='page'] {
+  border-bottom-color: var(--text);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.instructor .attempt-table {
+  margin-top: var(--space-8);
+}
+
+.instructor .attempt-student {
+  display: block;
+}
+
+.instructor .attempt-mission {
+  font-weight: 600;
+}
+
+.instructor .attempt-date {
+  white-space: nowrap;
+}
+
+.instructor .attempt-score {
+  white-space: nowrap;
+}
+
+.instructor .attempt-status .status {
+  display: flex;
+}
+
+.instructor .attempt-status .status + .status {
+  margin-top: var(--space-4);
+}
+
+.instructor .instructor-empty {
+  max-width: 40rem;
+  margin-top: var(--space-24);
+  color: var(--text-2);
+}
+
+.instructor .attempt-email {
+  font-weight: 400;
+}
+
+/* On a phone each attempt becomes a block: the student on its own line, then the mission, and
+   the score, the status and the link below. The date gives way. */
+@media (max-width: 47.5em) {
+  .instructor .attempt-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .instructor .attempt-table,
+  .instructor .attempt-table tbody {
+    display: block;
+  }
+
+  .instructor .attempt-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-8) var(--space-24);
+    padding-block: var(--space-16);
+    border-bottom: 1px solid var(--rule-table);
+  }
+
+  .instructor .attempt-table th,
+  .instructor .attempt-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .instructor .attempt-table .attempt-who,
+  .instructor .attempt-table .attempt-what {
+    flex-basis: 100%;
+  }
+
+  .instructor .attempt-table .attempt-date {
+    display: none;
+  }
+
+  .instructor .attempt-table .attempt-status {
+    flex: 1 1 auto;
+  }
+}
+
+/* ---------- One attempt ---------- */
+
+.instructor-attempt .instructor-lead {
+  margin-bottom: var(--space-16);
+  color: var(--text-2);
+}
+
+.instructor-attempt .subhead + .instructor-lead {
+  margin-top: var(--space-8);
+}
+
+.instructor-attempt .instructor-record > .instructor-lead + section {
+  margin-top: var(--space-32);
+}
+
+.instructor-attempt .instructor-hint {
+  margin-top: var(--space-16);
+  color: var(--text-2);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.instructor-attempt .instructor-record > section + section {
+  margin-top: var(--space-48);
+}
+
+.instructor-attempt .instructor-quote,
+.instructor-attempt .instructor-comment,
+.instructor-attempt .instructor-change {
+  display: block;
+}
+
+.instructor-attempt .instructor-quote + .instructor-comment,
+.instructor-attempt .instructor-change {
+  margin-top: var(--space-8);
+}
+
+.instructor-attempt .instructor-change {
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+.instructor-attempt .instructor-verdict {
+  margin-top: var(--space-16);
+}
+
+.instructor-attempt .instructor-pr-title {
+  margin-top: var(--space-12);
+  font-weight: 600;
+}
+
+/* The student's own words, as they wrote them: line breaks kept, never marked. */
+.instructor-attempt .instructor-pr {
+  max-width: 40rem;
+  margin-top: var(--space-12);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.instructor-attempt .instructor-submission .note {
+  margin-top: var(--space-16);
+}
+
+.instructor-attempt .instructor-hidden p {
+  margin-top: var(--space-8);
+}
+
+.instructor-attempt .instructor-side > section + section {
+  margin-top: var(--space-32);
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--rule-table);
+}
+
+.instructor-attempt .instructor-side .small-heading {
+  margin-bottom: var(--space-12);
+}
+
+.instructor-attempt .instructor-side .note {
+  margin-top: var(--space-12);
+}
+
+.instructor-attempt .instructor-flag .source {
+  display: block;
+  margin-top: var(--space-8);
+}
+
+.instructor-attempt .instructor-reason {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.instructor-attempt .instructor-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.instructor-attempt .instructor-items > li {
+  padding-block: var(--space-16);
+  border-top: 1px solid var(--rule-table);
+}
+
+.instructor-attempt .instructor-items > li > .field:first-child {
+  margin-top: 0;
+}

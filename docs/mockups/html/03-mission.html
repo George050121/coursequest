@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CourseQuest — Mission</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="mock-banner">Mock-up · fake data · Screen 3 of 8 ·
+  <a href="02-dashboard.html">← Back</a> · <a href="index.html">All screens</a> · <a href="04-review.html">Next →</a></div>
+<header class="top">
+  <a class="logo" href="02-dashboard.html">CourseQuest</a>
+  <span class="muted">M2 · SHELF-142</span>
+  <span class="spacer"></span>
+  <span class="muted small">⏱ 38 min · ~60 min expected</span>
+  <span class="pill warn">Draft saved</span>
+  <span class="avatar a1">SR</span>
+</header>
+<main style="max-width:1320px">
+  <div class="card">
+    <span class="pill bad">SHELF-142 · Bug · from Support</span>
+    <h2 style="margin-top:6px">Search page 2 is weird</h2>
+    <p class="small" style="margin:0">"Customer searched 'calculus'. Says page 2 shows books she already saw, and she
+      can't find a book her friend listed yesterday. Can someone look?"</p>
+    <div class="row" style="margin-top:12px;align-items:flex-start;flex-wrap:nowrap">
+      <span class="avatar a5">AK</span>
+      <div class="notice info small" style="margin:0;flex:1"><strong>Handoff from Alex</strong>
+        <span class="muted small">(moved to the payments team)</span><br>
+        "Picked this up on Friday. I can reproduce it with q=calculus, but I didn't get to the cause and there's no
+        test yet. Please write down what you find in the PR, so Support knows what to tell the customer."</div>
+    </div>
+  </div>
+
+  <div class="grid g-mission">
+    <div class="card">
+      <h3>Codebase</h3>
+      <div class="notice info small" style="margin-bottom:10px"><strong>Start here</strong><br>
+        README.md · ARCHITECTURE.md<br>
+        <span class="muted small">React (frontend/src) → FastAPI (backend/routes) → MySQL</span></div>
+      <div class="tree">
+        <div>📘 README.md</div>
+        <div>🗺 ARCHITECTURE.md</div>
+        <div>📁 backend/</div>
+        <div>&nbsp;&nbsp;📁 routes/</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;📄 listings.py</div>
+        <div class="active">&nbsp;&nbsp;&nbsp;&nbsp;📄 search.py ●</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;📄 users.py</div>
+        <div>&nbsp;&nbsp;📄 db.py</div>
+        <div>&nbsp;&nbsp;📁 tests/</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;📄 test_listings.py</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;📄 test_search.py ●</div>
+        <div>📁 frontend/src/</div>
+        <div>&nbsp;&nbsp;📄 SearchPage.tsx</div>
+        <div>&nbsp;&nbsp;📄 api.ts</div>
+        <div>📁 logs/</div>
+        <div>&nbsp;&nbsp;📄 api-2026-11-17.log</div>
+      </div>
+      <p class="small muted">● changed by you</p>
+    </div>
+
+    <div class="card">
+      <div class="tabs"><span>README.md</span><span>api-2026-11-17.log</span><span class="on">search.py ●</span><span>test_search.py ●</span><span>Diff</span></div>
+<pre class="code">@router.get("/search")
+def search(q: str, page: int = 1, size: int = 20):
+<span class="del">-    offset = page * size</span>
+<span class="add">+    offset = (page - 1) * size</span>
+    rows = db.execute(
+        "SELECT * FROM listings WHERE title LIKE %s "
+<span class="add">+       "ORDER BY created_at DESC, id DESC "</span>
+        "LIMIT %s OFFSET %s",
+        (f"%{q}%", size, offset))
+    return {"page": page, "items": rows}</pre>
+
+      <h3 style="margin-top:14px">Log (excerpt)</h3>
+<pre class="code">14:02:11 INFO  GET /search?q=calculus&amp;page=1 200 ids=[21..40] n=20
+14:02:19 INFO  GET /search?q=calculus&amp;page=2 200 ids=[41..52] n=12
+14:02:40 INFO  GET /search?q=calculus&amp;page=1 200 ids=[22,21,23..40] n=20</pre>
+
+      <div class="row between" style="margin-top:14px">
+        <h3 style="margin:0">Tests</h3>
+        <a class="btn small" href="#">▶ Run tests</a>
+      </div>
+<pre class="term">$ pytest backend/tests/test_search.py
+test_first_page_starts_at_first_result <span class="pass">PASSED</span>
+test_pages_cover_every_result_once     <span class="pass">PASSED</span>
+<span class="pass">2 passed</span> in 0.41s   (before your fix: <span class="fail">2 failed</span>)</pre>
+      <p class="small muted">Tests run in an isolated container with no network.</p>
+
+      <h3 style="margin-top:14px">Open a pull request</h3>
+      <label>Title</label>
+      <input type="text" value="Fix search pagination offset and make result order stable">
+      <label>Description — written for the next person: what, why, how you tested it, alternatives you considered</label>
+      <textarea style="min-height:220px">Root cause: pages are 1-based but offset = page * size, so page 1 starts at row 21 (log: "page=1 ... ids=[21..40]"). The first 20 results never show.
+Also no ORDER BY, so MySQL may return rows in a different order per request (log 14:02:40) → repeats across pages.
+Fix: offset = (page - 1) * size; ORDER BY created_at DESC, id DESC.
+Tests: added two tests that failed before the fix and pass now.
+Handoff: no frontend change needed. Support can tell the customer that search now starts from the first match, so the missing listing shows up.</textarea>
+      <div class="notice info small" style="margin:10px 0 0"><strong>What Rosa looks for (M2 rubric):</strong>
+        fix passes the hidden tests · a failing test first · root cause explained · evidence from logs ·
+        a clear handoff for the next person · alternatives considered</div>
+      <div class="row between" style="margin-top:12px">
+        <span class="muted small">Only your pull request is reviewed. Mentor chat is never graded.</span>
+        <a class="btn" href="04-review.html">Request review from Rosa →</a>
+      </div>
+    </div>
+
+    <div class="card chat">
+      <div class="row"><span class="avatar a2">MO</span><div><strong>Maya · Mentor</strong><br><span class="muted small">Hints, not answers · not graded</span></div></div>
+      <hr style="border:none;border-top:1px solid var(--line)">
+      <div class="msg me"><span class="avatar a1">SR</span><div class="bubble">I don't even know where search lives.</div></div>
+      <div class="msg"><span class="avatar a3">DK</span><div>
+        <div class="tool">🔧 search_code("/search")</div>
+        <div class="bubble">The route is in <code>backend/routes/search.py</code>; the page calls it from <code>frontend/src/api.ts</code>.</div>
+      </div></div>
+      <div class="msg me"><span class="avatar a1">SR</span><div class="bubble">The log says page=1 returned ids 21–40. Why 21?</div></div>
+      <div class="msg"><span class="avatar a2">MO</span><div>
+        <div class="tool">🔧 read_file("backend/routes/search.py")</div>
+        <div class="tool">🔧 search_course_materials("pagination offset")</div>
+        <div class="bubble">Good, you used the log. Work out by hand which row page 1 should start at for size 20, then
+          compare with what the code computes. Before you change anything, can you write a test that fails because of it?
+          <div class="source">📘 Week 8 notes · "Pagination with LIMIT and OFFSET"</div>
+          <div style="margin-top:8px"><a class="btn ghost small" href="#">Explain OFFSET with another example</a></div>
+          <div class="small muted" style="margin-top:4px">Uses a small example table, never your code.</div></div>
+      </div></div>
+      <div class="msg me"><span class="avatar a1">SR</span><div class="bubble">Just tell me the fix?</div></div>
+      <div class="msg"><span class="avatar a2">MO</span><div class="bubble">Not this one 🙂 — a senior would ask you the same question.
+        Also look at the last log line: same page, different order. What makes row order predictable in SQL?</div></div>
+      <input type="text" placeholder="Ask Maya, or @Dev about the code…">
+      <p class="small muted" style="margin-top:8px">If the AI is unavailable: "Maya is in a meeting — try again in a minute. Your work is saved."</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

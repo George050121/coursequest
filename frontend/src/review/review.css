@@ -1,0 +1,119 @@
+/* Screen 4, the code review (ReviewPage.tsx): the verdict, then the scores on the page's left
+   columns and what to do next beside them, as the home page sets an excerpt beside its words. */
+
+.review-page .review-ids {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+  margin-bottom: var(--space-12);
+  color: var(--text-2);
+  font-size: var(--text-label);
+}
+
+.review-page .review-pr-title {
+  margin-top: var(--space-8);
+  color: var(--text-2);
+  font-size: var(--text-lead);
+}
+
+.review-page .review-grid {
+  margin-top: var(--space-48);
+  padding-top: var(--space-32);
+  border-top: 1px solid var(--rule-frame);
+}
+
+.review-page .byline {
+  margin-bottom: var(--space-16);
+}
+
+.review-page .review-by {
+  margin-bottom: var(--space-16);
+  font-weight: 600;
+}
+
+.review-page .review-lead {
+  margin-bottom: var(--space-24);
+  color: var(--text-2);
+}
+
+.review-page .ledger + .note {
+  margin-top: var(--space-24);
+}
+
+/* In a review shown on its own, the evidence is the student's words, then Rosa's comment, then
+   any change the instructor made, each on its own line. */
+.review-page .review-quote,
+.review-page .review-comment,
+.review-page .review-override {
+  display: block;
+}
+
+.review-page .review-quote + .review-comment,
+.review-page .review-override {
+  margin-top: var(--space-8);
+}
+
+.review-page .review-override {
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+/* ---------- Beside the scores ---------- */
+
+.review-page .review-side > section + section {
+  margin-top: var(--space-32);
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--rule-table);
+}
+
+.review-page .review-side .small-heading {
+  margin-bottom: var(--space-12);
+}
+
+.review-page .review-side .note {
+  margin-top: var(--space-12);
+}
+
+.review-page .review-tests,
+.review-page .review-revisit {
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-page .review-tests li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: var(--space-12);
+  padding: var(--space-8) 0;
+  border-top: 1px solid var(--rule-table);
+}
+
+.review-page .review-revisit li {
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--rule-table);
+}
+
+.review-page .review-revisit p + p {
+  margin-top: var(--space-4);
+}
+
+.review-page .review-excerpt {
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+.review-page .review-flag-reason {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.review-page .review-cancel {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}

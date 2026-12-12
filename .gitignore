@@ -1,0 +1,53 @@
+# Secrets and credentials: never commit these
+.env
+.env.*
+!.env.template
+*.pem
+*.key
+*credentials*.json
+*service-account*.json
+application_default_credentials.json
+id_rsa*
+id_ed25519*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node / frontend
+node_modules/
+dist/
+build/
+out/
+.next/
+.nuxt/
+.svelte-kit/
+.parcel-cache/
+.turbo/
+.vite/
+*.tsbuildinfo
+coverage/
+.coverage
+htmlcov/
+*.log
+# ...except the mission logs: M2 is debugged from them, and the tests check they exist
+!missions/**/*.log
+
+# Local data
+mysql_data/
+*.db
+
+# A plumbing check of eval/run_eval.py must not look like committed results
+eval/results-mock.json
+eval/fairness-mock.json
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+.claude/settings.local.json

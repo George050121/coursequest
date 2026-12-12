@@ -1,0 +1,88 @@
+{
+  "key": "M2",
+  "ticket": "SHELF-142",
+  "title": "Search page 2 is weird",
+  "kind": "bug",
+  "expected_minutes": 60,
+  "brief": "ticket.md",
+  "starts_from": [],
+  "editable_files": [
+    "backend/routes/search.py",
+    "backend/tests/test_search.py",
+    "frontend/src/SearchPage.tsx"
+  ],
+  "visible_tests": ["backend/tests"],
+  "hidden_tests": ["hidden_tests/test_hidden_search.py"],
+  "fix_markers": [
+    "(page - 1) * size",
+    "ORDER BY created_at DESC"
+  ],
+  "rubric": [
+    {
+      "key": "fix_correct",
+      "label": "Fix is correct",
+      "source": "hidden_tests",
+      "skill": null,
+      "levels": {
+        "5": "All hidden tests pass: every result once, newest first, last partial page, empty search.",
+        "3": "At least half of the hidden tests pass (for example, the offset is fixed but the order is not).",
+        "1": "Fewer than half of the hidden tests pass."
+      }
+    },
+    {
+      "key": "failing_test_first",
+      "label": "Failing test first",
+      "source": "review",
+      "skill": "Testing",
+      "levels": {
+        "5": "The student's new tests fail on the original code and pass with the fix (checked by running them).",
+        "3": "Tests added, but they would also pass on the original code.",
+        "1": "No new test."
+      }
+    },
+    {
+      "key": "root_cause",
+      "label": "Root cause explained",
+      "source": "review",
+      "skill": "SQL pagination & joins",
+      "levels": {
+        "5": "Explains both causes: 1-based page with offset = page * size skips the first page, and no ORDER BY makes the order unstable.",
+        "3": "Explains one of the two causes.",
+        "1": "Describes the symptom only."
+      }
+    },
+    {
+      "key": "log_evidence",
+      "label": "Evidence from logs",
+      "source": "review",
+      "skill": "Debugging from logs",
+      "levels": {
+        "5": "Quotes the log lines that show page 1 starting at id 21 and the changing order.",
+        "3": "Mentions the log without quoting what it shows.",
+        "1": "No use of the logs."
+      }
+    },
+    {
+      "key": "clear_handoff",
+      "label": "Clear handoff",
+      "source": "review",
+      "skill": null,
+      "levels": {
+        "5": "Support can tell the customer what happened and what changes, without asking; says what was not checked.",
+        "3": "Mentions the customer but leaves Support to work out what to say.",
+        "1": "Nothing for the next person."
+      }
+    },
+    {
+      "key": "alternatives",
+      "label": "Alternatives considered",
+      "source": "review",
+      "skill": null,
+      "levels": {
+        "5": "Names another way (for example cursor pagination) and says why this fix was chosen.",
+        "3": "Mentions an alternative without a reason.",
+        "1": "No alternative."
+      }
+    }
+  ]
+}

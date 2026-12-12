@@ -1,0 +1,58 @@
+/* Screen 6, the performance review (PromotionPage.tsx): the verdict and the course's facts, then
+   the rule checked against the student's scores on the left and the skill evidence beside it. */
+
+.promotion .lead {
+  margin-top: var(--space-24);
+}
+
+.promotion .lead + .form-actions {
+  margin-top: var(--space-24);
+}
+
+.promotion .subhead {
+  margin-top: 0;
+}
+
+.promotion .rule-statement {
+  margin-top: var(--space-16);
+}
+
+.promotion .page-grid .ledger {
+  margin-top: var(--space-24);
+}
+
+.promotion .page-grid .note {
+  margin-top: var(--space-24);
+}
+
+.promotion .promotion-text {
+  margin-top: var(--space-8);
+  color: var(--text-2);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.promotion .promotion-none {
+  color: var(--text-2);
+}
+
+/* A skill's evidence: each scored rubric item on its own line, the student's words first, then
+   where they come from. */
+.promotion .promotion-evidence {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.promotion .promotion-evidence li + li {
+  margin-top: var(--space-12);
+}
+
+.promotion .promotion-quote,
+.promotion .promotion-evidence .source {
+  display: block;
+}
+
+.promotion .promotion-quote + .source {
+  margin-top: var(--space-4);
+}

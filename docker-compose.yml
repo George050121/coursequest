@@ -1,0 +1,98 @@
+# Start with:  cp .env.template .env   (then change the values)   and   docker compose up --build
+# Then open http://localhost:8080 (WEB_PORT in .env changes the port).
+#
+# Services: MySQL, the FastAPI backend, "web": nginx serving the React app and forwarding /api/
+# to the backend (nginx/nginx.conf), and "runner", which runs students' code and tests (runner/).
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    # No published port: only the backend reaches the database.
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:3306/${MYSQL_DATABASE}?charset=utf8mb4
+      SECRET_KEY: ${SECRET_KEY}
+      INSTRUCTOR_INVITE_CODE: ${INSTRUCTOR_INVITE_CODE}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # vertex on the VM (credentials from its attached service account); mock without one.
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-mock}
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:-}
+      GOOGLE_CLOUD_LOCATION: ${GOOGLE_CLOUD_LOCATION:-global}
+      CHAT_MODEL: ${CHAT_MODEL:-gemini-3.5-flash}
+      MISSIONS_DIR: /missions
+      RUNNER_JOBS_DIR: /runner-jobs
+    volumes:
+      # The mission packages: the ShelfShare code, briefs, rubrics, reference fixes and hidden
+      # tests (backend/app/missions.py). Read-only: the backend never writes to them.
+      - ./missions:/missions:ro
+      # Jobs for the test runner, which has no network (backend/app/runner.py).
+      - runner_jobs:/runner-jobs
+    depends_on:
+      db:
+        condition: service_healthy
+    # Published on localhost only, for `npm run dev` (Vite forwards /api to BACKEND_PORT).
+    # Set BACKEND_PORT in .env if port 8000 is already taken on your machine.
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+
+  web:
+    # Builds the React app and serves it with nginx. The build context is the repository root
+    # because the image needs both frontend/ and nginx/; .dockerignore keeps the rest out.
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - backend
+    # Published on localhost only. Set WEB_PORT in .env if port 8080 is already taken.
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+
+  runner:
+    # Runs students' code: the visible tests, the hidden tests and the tests on the starting code
+    # (runner/README.md, docs/spec.md "Test runner"). Locked down so student code cannot reach
+    # the network, the backend, the database or another job.
+    build: ./runner
+    restart: unless-stopped
+    network_mode: none
+    read_only: true
+    init: true  # reaps the processes jobs leave behind, so they do not count against a user
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID, KILL]  # start jobs as their users and stop them; nothing else
+    security_opt: ["no-new-privileges:true"]
+    group_add: ["10001"]  # the backend's group, which owns the job folders
+    cpus: 1
+    mem_limit: 1g
+    pids_limit: 256
+    # One tmpfs per job user, so each starts empty, owned by its user, with a size limit. The
+    # uids and gids are the ones runner/Dockerfile creates.
+    tmpfs:
+      - /work/s1:size=64m,mode=0700,uid=41001,gid=41001,noexec,nosuid,nodev
+      - /work/g1:size=16m,mode=0700,uid=42001,gid=42001,noexec,nosuid,nodev
+      - /work/d1:size=32m,mode=2770,uid=0,gid=43001,noexec,nosuid,nodev
+      - /work/s2:size=64m,mode=0700,uid=41002,gid=41002,noexec,nosuid,nodev
+      - /work/g2:size=16m,mode=0700,uid=42002,gid=42002,noexec,nosuid,nodev
+      - /work/d2:size=32m,mode=2770,uid=0,gid=43002,noexec,nosuid,nodev
+      - /work/out:size=16m,mode=0700,noexec,nosuid,nodev
+    volumes:
+      - runner_jobs:/srv/private/jobs
+
+volumes:
+  mysql_data:
+  runner_jobs:

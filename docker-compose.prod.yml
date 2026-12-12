@@ -1,0 +1,88 @@
+# The stack on the GCP VM (COU-18, deploy/README.md). The deploy job copies this file to
+# /srv/app/docker-compose.yml and the missions to /srv/app/missions, then runs it with
+# CI_REGISTRY_IMAGE and IMAGE_TAG set, so web, backend and runner are the images CI just built.
+# Secrets come from /srv/app/.env, which exists only on the VM (deploy/setup-vm.sh writes it).
+#
+# Differences from docker-compose.yml: images instead of builds, only port 80 published (to
+# the internet), the missions mounted read-only from /srv/app/missions, and the model on
+# Vertex AI through the VM's attached service account (no key file).
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    # No published port: only the backend reaches the database.
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    image: ${CI_REGISTRY_IMAGE}/backend:${IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:3306/${MYSQL_DATABASE}?charset=utf8mb4
+      SECRET_KEY: ${SECRET_KEY}
+      INSTRUCTOR_INVITE_CODE: ${INSTRUCTOR_INVITE_CODE}
+      # Plain HTTP on the VM's address (docs/threat-model.md, A2).
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # Gemini on Vertex AI, signed in as the VM's service account through the metadata server.
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-vertex}
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT}
+      GOOGLE_CLOUD_LOCATION: ${GOOGLE_CLOUD_LOCATION:-global}
+      CHAT_MODEL: ${CHAT_MODEL:-gemini-3.5-flash}
+      MISSIONS_DIR: /missions
+      RUNNER_JOBS_DIR: /runner-jobs
+    volumes:
+      - ./missions:/missions:ro
+      - runner_jobs:/runner-jobs
+    depends_on:
+      db:
+        condition: service_healthy
+    # No published port: nginx reaches it on the compose network.
+
+  web:
+    image: ${CI_REGISTRY_IMAGE}/web:${IMAGE_TAG}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+  runner:
+    # Locked down as in docker-compose.yml: see docs/spec.md, "Test runner", and
+    # docs/threat-model.md, R1 to R5. Keep the two in step.
+    image: ${CI_REGISTRY_IMAGE}/runner:${IMAGE_TAG}
+    restart: unless-stopped
+    network_mode: none
+    read_only: true
+    init: true
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID, KILL]
+    security_opt: ["no-new-privileges:true"]
+    group_add: ["10001"]
+    cpus: 1
+    mem_limit: 1g
+    pids_limit: 256
+    tmpfs:
+      - /work/s1:size=64m,mode=0700,uid=41001,gid=41001,noexec,nosuid,nodev
+      - /work/g1:size=16m,mode=0700,uid=42001,gid=42001,noexec,nosuid,nodev
+      - /work/d1:size=32m,mode=2770,uid=0,gid=43001,noexec,nosuid,nodev
+      - /work/s2:size=64m,mode=0700,uid=41002,gid=41002,noexec,nosuid,nodev
+      - /work/g2:size=16m,mode=0700,uid=42002,gid=42002,noexec,nosuid,nodev
+      - /work/d2:size=32m,mode=2770,uid=0,gid=43002,noexec,nosuid,nodev
+      - /work/out:size=16m,mode=0700,noexec,nosuid,nodev
+    volumes:
+      - runner_jobs:/srv/private/jobs
+
+volumes:
+  mysql_data:
+  runner_jobs:

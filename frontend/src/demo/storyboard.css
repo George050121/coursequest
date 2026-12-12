@@ -1,0 +1,225 @@
+/* The demo video's frames (Storyboard.tsx), drawn at 640 by 480 and recorded at 2.25 times that.
+   Sizes are a little larger than the app's, as the video is shown at about 600 px wide. */
+
+.storyboard {
+  overflow: hidden;
+  background: var(--page);
+}
+
+.storyboard .story {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--space-24) var(--space-32) var(--space-16);
+}
+
+.storyboard .story-step {
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.storyboard .story-title {
+  margin-top: var(--space-4);
+  font-size: var(--text-subhead);
+  line-height: 1.2;
+}
+
+.storyboard .story-text {
+  margin-top: var(--space-4);
+  color: var(--text-2);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+.storyboard .story-stage {
+  flex: 1;
+  min-height: 0;
+  margin-top: var(--space-16);
+}
+
+.storyboard .sheet-bar {
+  min-height: 0;
+  padding-block: var(--space-12);
+}
+
+/* Fields drawn as paragraphs: they look like inputs but nobody can type in a video. */
+.storyboard .story-input {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  padding-block: var(--space-4);
+}
+
+.storyboard .story-focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+
+.storyboard .story-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  margin-left: 1px;
+  background: var(--text);
+}
+
+.storyboard .story-placeholder {
+  color: var(--text-2);
+}
+
+.storyboard .story-pressed {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  transform: translateY(1px);
+}
+
+.storyboard .story-form {
+  max-width: 22rem;
+}
+
+.storyboard .story-actions {
+  margin-top: var(--space-24);
+}
+
+.storyboard .story-form .story-button {
+  width: 100%;
+}
+
+.storyboard .story-result {
+  margin-top: var(--space-16);
+}
+
+.storyboard .story-quote {
+  margin-top: var(--space-8);
+  font-size: var(--text-compact);
+  line-height: 1.5;
+}
+
+/* Chat: the lines on top, the message box at the bottom of the sheet. */
+.storyboard .story-chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.storyboard .story-chat .sheet-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.storyboard .story-typing {
+  margin-top: var(--space-12);
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+.storyboard .story-composer {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+  margin-top: auto;
+  padding-top: var(--space-16);
+}
+
+.storyboard .story-composer .input {
+  flex: 1;
+  margin-top: 0;
+}
+
+.storyboard .story-tests > .sheet-label:first-child {
+  margin-top: 0;
+}
+
+.storyboard .story-terminal {
+  min-height: 6rem;
+  margin-top: var(--space-8);
+  font-size: var(--text-small);
+}
+
+.storyboard .story-pr .story-gap {
+  margin-top: var(--space-16);
+}
+
+.storyboard .story-area {
+  align-items: flex-start;
+  min-height: 4.5rem;
+  line-height: 1.5;
+}
+
+.storyboard .story-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+  align-items: center;
+  margin-top: var(--space-16);
+}
+
+.storyboard .story-review {
+  padding-block: var(--space-12);
+}
+
+.storyboard .story-review .byline {
+  margin-bottom: 0;
+  padding-bottom: var(--space-12);
+}
+
+.storyboard .story-score {
+  padding-block: var(--space-8);
+  border-bottom: 1px solid var(--rule-table);
+}
+
+.storyboard .story-score-head,
+.storyboard .story-total {
+  display: flex;
+  gap: var(--space-16);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.storyboard .story-score-head {
+  font-weight: 500;
+}
+
+.storyboard .story-score-head .tabular {
+  font-weight: 600;
+}
+
+.storyboard .story-evidence {
+  margin-top: var(--space-4);
+  color: var(--text-2);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.storyboard .story-total {
+  margin-top: var(--space-4);
+  padding-top: var(--space-8);
+  border-top: var(--rule-total);
+  font-weight: 600;
+}
+
+.storyboard .story-total-value {
+  font-size: var(--text-score);
+  line-height: 1;
+}
+
+.storyboard .story-rules {
+  margin-top: var(--space-8);
+}
+
+.storyboard .story-rules > li {
+  display: flex;
+  gap: var(--space-16);
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block: var(--space-12);
+  border-top: 1px solid var(--rule-table);
+}
+
+.storyboard .story-rule-note {
+  display: block;
+  color: var(--text-2);
+  font-size: var(--text-small);
+}

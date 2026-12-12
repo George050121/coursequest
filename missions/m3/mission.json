@@ -1,0 +1,77 @@
+{
+  "key": "M3",
+  "ticket": "",
+  "title": "Design review: Search is slow",
+  "kind": "design_review",
+  "expected_minutes": 45,
+  "brief": "brief.md",
+  "reviewer_guide": "reviewer_guide.md",
+  "starts_from": ["M2"],
+  "readable_files": [
+    "backend/routes/search.py",
+    "db/schema.sql",
+    "dashboards/search-latency.txt"
+  ],
+  "editable_files": [],
+  "visible_tests": [],
+  "hidden_tests": [],
+  "max_follow_ups": 3,
+  "fix_markers": [],
+  "rubric": [
+    {
+      "key": "measured",
+      "label": "Measured the problem before solving it",
+      "source": "review",
+      "skill": "Database indexes & caching",
+      "levels": {
+        "5": "States the current numbers (p95 1.8 s at about 50k listings, target 500 ms) and where they come from, and finds the cause (LIKE with a leading wildcard, no index on title).",
+        "3": "Gives numbers or a cause, not both.",
+        "1": "Says search is slow with no evidence."
+      }
+    },
+    {
+      "key": "alternatives",
+      "label": "Considered alternatives and explained the choice",
+      "source": "review",
+      "skill": "Database indexes & caching",
+      "levels": {
+        "5": "Compares at least two real options (for example full-text index, cache, search service) and says why one comes first.",
+        "3": "Lists alternatives without comparing them.",
+        "1": "One option only."
+      }
+    },
+    {
+      "key": "tradeoffs",
+      "label": "Trade-offs and failure cases",
+      "source": "review",
+      "skill": null,
+      "levels": {
+        "5": "Names the costs of the choice (stale results, invalidation, write cost of an index, an extra service) and what happens when part of it fails.",
+        "3": "Names one cost or failure case.",
+        "1": "No trade-offs."
+      }
+    },
+    {
+      "key": "follow_ups",
+      "label": "Answered follow-ups with evidence",
+      "source": "review",
+      "skill": null,
+      "levels": {
+        "5": "Answers each follow-up directly, with a reason or a fact from the files.",
+        "3": "Answers some follow-ups, or answers without reasons.",
+        "1": "Avoids the questions."
+      }
+    },
+    {
+      "key": "verification",
+      "label": "How to verify the change worked",
+      "source": "review",
+      "skill": null,
+      "levels": {
+        "5": "A concrete check: compare p95 before and after under the same load, and confirm with EXPLAIN that the new index is used.",
+        "3": "Says to measure again without saying how.",
+        "1": "No plan to check."
+      }
+    }
+  ]
+}

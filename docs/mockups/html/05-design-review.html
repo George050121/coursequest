@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CourseQuest — Design review</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="mock-banner">Mock-up · fake data · Screen 5 of 8 ·
+  <a href="04-review.html">← Back</a> · <a href="index.html">All screens</a> · <a href="06-promotion.html">Next →</a></div>
+<header class="top">
+  <a class="logo" href="02-dashboard.html">CourseQuest</a>
+  <span class="muted">M3 · Design review: "Search is slow"</span>
+  <span class="spacer"></span>
+  <span class="muted small">⏱ 22 min · ~45 min expected</span>
+  <span class="avatar a1">SR</span>
+</header>
+<main>
+  <div class="notice info small"><strong>How this mission works:</strong> write a short design proposal, then Rosa asks
+    follow-up questions. <strong>This whole conversation is your submission</strong> — every answer counts as evidence.</div>
+
+  <div class="grid g-side">
+    <div class="card chat">
+      <h2>Your proposal</h2>
+      <div class="card" style="background:#fafbff">
+        <p class="small" style="margin:0"><strong>Problem:</strong> search p95 latency is 1.8 s at 50k listings
+          (dashboard). <strong>Proposal:</strong> cache the top 100 search queries in Redis for 60 s.
+          <strong>Alternatives considered:</strong> (1) a composite index on <code>(title, created_at)</code>;
+          (2) full-text index. <strong>Why cache:</strong> most traffic is the same few course names at the start of term.</p>
+      </div>
+
+      <div class="msg"><span class="avatar a4">RL</span><div class="bubble">Thanks for listing alternatives. Before we add
+        a new service: what does <code>EXPLAIN</code> say for the search query today? Why not just add the index?</div></div>
+      <div class="msg me"><span class="avatar a1">SR</span><div class="bubble">EXPLAIN shows a full table scan because of
+        <code>LIKE '%calculus%'</code> — a normal B-tree index can't help with a leading wildcard. A full-text index would
+        help, so I'd try that first and only add the cache if p95 is still above target.</div></div>
+      <div class="msg"><span class="avatar a4">RL</span><div class="bubble">Good. If we do add the cache, what happens when a
+        new listing is posted?</div></div>
+      <div class="msg me"><span class="avatar a1">SR</span><div class="bubble">It can be missing for up to 60 s. For textbook
+        listings that's acceptable; the TTL is the invalidation. If Redis is down we fall back to the database.</div></div>
+      <div class="msg"><span class="avatar a4">RL</span><div class="bubble">Last one: how would you know your change worked?</div></div>
+      <textarea style="min-height:70px" placeholder="Your answer…">Compare p95 on the dashboard before/after on the same synthetic load, and check the EXPLAIN plan uses the full-text index.</textarea>
+      <div class="row between" style="margin-top:10px">
+        <span class="small muted">3 of 3 follow-up questions</span>
+        <a class="btn" href="06-promotion.html">Finish design review →</a>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>What Rosa looks for</h2>
+        <table>
+          <tr><td class="small">Measured the problem before solving it</td></tr>
+          <tr><td class="small">Considered alternatives and explained the choice</td></tr>
+          <tr><td class="small">Trade-offs and failure cases (staleness, outages)</td></tr>
+          <tr><td class="small">Answered follow-ups with evidence</td></tr>
+          <tr><td class="small">How to verify the change worked</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Files you can open</h2>
+        <div class="source">📄 backend/routes/search.py</div>
+        <div class="source">📄 db/schema.sql</div>
+        <div class="source">📊 dashboards/search-latency.txt</div>
+        <div class="source">📘 Week 9 notes · "Indexes and EXPLAIN"</div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

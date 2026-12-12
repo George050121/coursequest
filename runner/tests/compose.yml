@@ -1,0 +1,24 @@
+# Runs runner/tests against the real runner container, handing jobs over as the backend does.
+# From the repository root:
+#
+#   docker compose -f docker-compose.yml -f runner/tests/compose.yml run --rm --build runner-tests
+#
+# It starts only the runner and this service, not the database or the backend.
+
+services:
+  runner-tests:
+    build:
+      context: .
+      dockerfile: runner/tests/Dockerfile
+    network_mode: none
+    working_dir: /repo
+    environment:
+      PYTHONPATH: /repo/backend
+      MISSIONS_DIR: /repo/missions
+      RUNNER_JOBS_DIR: /runner-jobs
+    volumes:
+      - ./:/repo:ro
+      - runner_jobs:/runner-jobs
+    depends_on:
+      - runner
+    command: ["python", "-m", "pytest", "-p", "no:cacheprovider", "-v", "runner/tests"]

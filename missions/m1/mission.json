@@ -1,0 +1,79 @@
+{
+  "key": "M1",
+  "ticket": "SHELF-131",
+  "title": "Let people save listings",
+  "kind": "feature",
+  "expected_minutes": 45,
+  "brief": "ticket.md",
+  "starts_from": [],
+  "editable_files": [
+    "backend/routes/listings.py",
+    "backend/tests/test_listings.py",
+    "db/schema.sql",
+    "frontend/src/api.ts",
+    "frontend/src/ListingCard.tsx"
+  ],
+  "visible_tests": ["backend/tests"],
+  "hidden_tests": ["hidden_tests/test_hidden_saved.py"],
+  "fix_markers": [
+    "CREATE TABLE saved_listings",
+    "/listings/{listing_id}/save"
+  ],
+  "rubric": [
+    {
+      "key": "feature_works",
+      "label": "Feature works",
+      "source": "hidden_tests",
+      "skill": "REST API design",
+      "levels": {
+        "5": "All hidden tests pass.",
+        "3": "At least half of the hidden tests pass (for example, saving works but some error cases are wrong).",
+        "1": "Fewer than half of the hidden tests pass."
+      }
+    },
+    {
+      "key": "right_place",
+      "label": "Change in the right place",
+      "source": "review",
+      "skill": "REST API design",
+      "levels": {
+        "5": "New table in db/schema.sql, routes in listings.py, uses db.execute and current_user like the existing code.",
+        "3": "Works, but ignores an existing pattern (for example builds SQL with f-strings or re-implements sign-in).",
+        "1": "Change in an unrelated place, or edits files the ticket did not need."
+      }
+    },
+    {
+      "key": "tests_added",
+      "label": "Tests for the new endpoints",
+      "source": "review",
+      "skill": "Testing",
+      "levels": {
+        "5": "Tests cover saving, listing, removing and at least two error cases.",
+        "3": "Tests cover the main path only.",
+        "1": "No new tests."
+      }
+    },
+    {
+      "key": "ui_states",
+      "label": "Button handles loading, saved and errors",
+      "source": "review",
+      "skill": "React state & forms",
+      "levels": {
+        "5": "Disabled while saving, shows Saved, shows a message on failure, and treats 409 as already saved.",
+        "3": "Shows Saved, but no error message on failure.",
+        "1": "No button, or it shows Saved before the request succeeds."
+      }
+    },
+    {
+      "key": "pr_description",
+      "label": "Clear pull request",
+      "source": "review",
+      "skill": null,
+      "levels": {
+        "5": "Says what changed, why, and how it was tested.",
+        "3": "Says what changed but not how it was tested.",
+        "1": "Empty or does not describe the change."
+      }
+    }
+  ]
+}

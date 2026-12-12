@@ -1,0 +1,442 @@
+/* The app screens (sign-in and everything after it), scoped under .app (app/AppLayout.tsx), so
+   none of it reaches the home page. Fields and alerts are in forms.css. */
+
+/* ---------- Header: the wordmark, and the account when signed in ---------- */
+
+.app-header {
+  border-bottom: 1px solid var(--rule);
+  background: var(--page);
+}
+
+.app-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-32);
+  min-height: 64px;
+  padding-block: var(--space-8);
+}
+
+.app .brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  color: var(--text);
+}
+
+.app .account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-24);
+}
+
+.app .account-name {
+  color: var(--text-2);
+  font-size: var(--text-compact);
+}
+
+.app .account-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  color: var(--text);
+  font-size: var(--text-compact);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.app .account-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+/* Sign out reads as a link beside Your courses; it is a button because it changes something. */
+.app .account-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-compact);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.app .account-button[aria-disabled='true'] {
+  color: var(--text-2);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+.app .account-problem {
+  padding-block: var(--space-12);
+  color: var(--danger);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+/* ---------- Page ---------- */
+
+/* App screens are tools, so their titles are the size of a section title: the 48 px page title
+   is for the long home page, and above a short form it outweighs everything under it. */
+.app h1 {
+  font-size: var(--text-h2);
+  line-height: 1.15;
+}
+
+.app .app-page {
+  padding-block: var(--space-64) var(--space-96);
+}
+
+/* The title, with the page's own action at the other end of the line. */
+.app .page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16) var(--space-24);
+}
+
+.app .page-message {
+  margin-top: var(--space-24);
+}
+
+.app .page-block {
+  margin-top: var(--space-32);
+}
+
+.app .page-grid {
+  row-gap: var(--space-48);
+  margin-top: var(--space-48);
+  padding-top: var(--space-32);
+  border-top: 1px solid var(--rule-frame);
+}
+
+.app .empty-title {
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: var(--tracking-head);
+}
+
+.app .empty-text {
+  max-width: 34em;
+  margin-top: var(--space-8);
+  color: var(--text-2);
+}
+
+.app .page-note {
+  max-width: 40em;
+  margin-top: var(--space-16);
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+/* A problem that stops a page reads at text width, not across the whole page. */
+.app .app-page > .form-alert,
+.app .page-problem {
+  max-width: 40rem;
+}
+
+/* An alert that opens a page or a block needs no space of its own above it. */
+.app .app-page > .form-alert:first-child,
+.app .page-block > .form-alert:first-child,
+.app .split-content > .form-alert:first-child {
+  margin-top: 0;
+}
+
+/* ---------- Split page: the form, and an excerpt of the product beside it ---------- */
+
+/* One column below 900 px: the form alone. The excerpt repeats the home page, so a phone
+   skips it. */
+.app .split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: calc(100svh - 65px);
+}
+
+.app .split-standalone {
+  min-height: 100svh;
+}
+
+.app .split-pane {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--gutter) var(--space-64);
+}
+
+/* The wordmark where the app header puts it: 64 px high, on the page's left edge. */
+.app .split-top {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+}
+
+.app .split-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: var(--space-48);
+}
+
+/* Under the app header (join), the form starts where every app page starts. */
+.app .split:not(.split-standalone) .split-main {
+  justify-content: flex-start;
+}
+
+.app .split-content {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.app .split-content .form {
+  max-width: none;
+}
+
+/* The button runs the width of the fields, so the form ends on one edge. */
+.app .split-content .form-actions {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-12);
+}
+
+.app .split-aside {
+  display: none;
+}
+
+@media (min-width: 56.25em) {
+  .app .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The form starts on the same edge as the wordmark and the text of every other page: the
+     page's gutter, or where a centred 1296 px page would start. 100% is this half's width. */
+  .app .split-pane {
+    padding-right: var(--space-48);
+    padding-left: max(var(--gutter), calc(100% - var(--page-max) / 2 + var(--gutter)));
+  }
+
+  .app .split-main {
+    padding-top: var(--space-32);
+  }
+
+  .app .split:not(.split-standalone) .split-main {
+    padding-top: var(--space-64);
+  }
+
+  /* The sheet's top edge meets the title's cap height, as on the home page. */
+  .app .split:not(.split-standalone) .split-aside {
+    align-items: flex-start;
+    padding-top: calc(var(--space-64) + var(--text-h2) * 0.16);
+  }
+
+  .app .split-aside {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-64) var(--space-48);
+    border-left: 1px solid var(--rule);
+    background: var(--surface);
+  }
+
+  .app .split-aside > .exhibit {
+    width: 100%;
+    max-width: 34rem;
+  }
+
+  .app .split-aside > .demo {
+    max-width: 38rem;
+  }
+}
+
+/* ---------- Demo video: the recording, Play or Pause, and its steps ---------- */
+
+.app .demo-sheet {
+  background: var(--page);
+}
+
+.app .demo-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  background: var(--page);
+  cursor: pointer;
+}
+
+.app .demo-controls {
+  margin-top: var(--space-12);
+}
+
+/* The steps in two columns, each a 44 px row that jumps to its part. The step on screen is
+   in the text colour with an ink bar beside it; the others are secondary text. */
+.app .demo-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-template-rows: repeat(4, auto);
+  column-gap: var(--space-16);
+  margin-top: var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+
+.app .demo-step {
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+  width: 100%;
+  min-height: var(--target);
+  padding: 0 var(--space-8);
+  border: 0;
+  border-left: 2px solid transparent;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--text-small);
+  text-align: left;
+  cursor: pointer;
+}
+
+.app .demo-step:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.app .demo-step[aria-current='step'] {
+  border-left-color: var(--text);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.app .demo-step-number {
+  min-width: 1ch;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (forced-colors: active) {
+  .app .demo-step[aria-current='step'] {
+    border-left-color: Highlight;
+  }
+}
+
+/* ---------- A student's courses: each a title and its facts, under rules ---------- */
+
+.app .course-list > li + li {
+  margin-top: var(--space-24);
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--rule-table);
+}
+
+.app .course-title {
+  font-size: var(--text-title);
+  line-height: 1.3;
+}
+
+/* A verdict as the page title (the code review, the performance review, an attempt the
+   instructor opens): the status shape at half the title's size, the words in the title's colour. */
+.app h1 .status {
+  gap: var(--space-12);
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.app h1 .status-shape {
+  width: 0.5em;
+  height: 0.5em;
+  color: var(--status-colour);
+}
+
+.app .course-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-48);
+  margin-top: var(--space-16);
+}
+
+.app .course-facts dt {
+  color: var(--text-2);
+  font-size: var(--text-label);
+  line-height: 1.4;
+}
+
+.app .course-facts dd {
+  margin-top: var(--space-4);
+}
+
+/* ---------- Data table: rows under 1 px rules, column heads in secondary text ---------- */
+
+.app .data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-compact);
+  line-height: 1.5;
+}
+
+.app .data-table th,
+.app .data-table td {
+  padding: var(--space-16) var(--space-24) var(--space-16) 0;
+  border-bottom: 1px solid var(--rule-table);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: baseline;
+  /* Breaks only a word that cannot fit on a line of its own (a long email address), so column
+     heads such as "Instructor" stay whole on a phone and the course title wraps instead. */
+  overflow-wrap: break-word;
+}
+
+.app .data-table th:last-child,
+.app .data-table td:last-child {
+  padding-right: 0;
+}
+
+.app .data-table thead th {
+  padding-block: 0 var(--space-8);
+  border-bottom-color: var(--rule-frame);
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+
+.app .data-table tbody th {
+  font-weight: 600;
+}
+
+/* The course list: each title at item size, the other columns narrow. */
+.app .courses tbody th {
+  font-size: var(--text-h3);
+  line-height: 1.35;
+}
+
+.app .courses tbody th,
+.app .courses tbody td {
+  padding-block: var(--space-24);
+}
+
+.app .courses thead th:first-child {
+  width: 60%;
+}
+
+.app .courses .course-attempts {
+  white-space: nowrap;
+}
+
+.app .courses .join-code {
+  font-size: var(--text-compact);
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 40em) {
+  .app .app-page {
+    padding-block: var(--space-48) var(--space-64);
+  }
+
+  .app .data-table th,
+  .app .data-table td {
+    padding-right: var(--space-16);
+  }
+}

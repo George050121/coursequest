@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CourseQuest — Instructor review</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="mock-banner">Mock-up · fake data · Screen 8 of 8 ·
+  <a href="07-instructor-setup.html">← Back</a> · <a href="index.html">All screens</a></div>
+<header class="top">
+  <a class="logo" href="index.html">CourseQuest</a>
+  <span class="pill grey">Instructor</span>
+  <span class="muted">CS 4xx — Full-Stack Web Development (sample)</span>
+  <span class="spacer"></span>
+  <span class="avatar a4">JT</span>
+</header>
+<main>
+  <h1>Course overview</h1>
+  <p class="sub">AI scores are suggestions. Your overrides are final, shown to the student, and logged.</p>
+
+  <div class="grid g3">
+    <div class="card"><div class="muted small">Students joined</div><div class="score">24</div></div>
+    <div class="card"><div class="muted small">Promoted to Software Engineer</div><div class="score">9</div></div>
+    <div class="card"><div class="muted small">Waiting for you</div><div class="score" style="color:var(--warn)">2</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Mission attempts</h2>
+    <table>
+      <tr><th>Student</th><th>Mission</th><th>AI score</th><th>Status</th><th></th></tr>
+      <tr><td>Sam Rivera</td><td>M2 Production bug</td><td>4.2</td><td><span class="pill ok">Passed</span></td><td><a href="#detail">Open</a></td></tr>
+      <tr style="background:#fffaf0"><td>Jordan Lee</td><td>M3 Design review</td><td>2.6</td>
+        <td><span class="pill warn">Flagged by student</span></td><td><a href="#detail">Open</a></td></tr>
+      <tr><td>Priya Nair</td><td>M1 Ship a feature</td><td>—</td>
+        <td><span class="pill bad">Needs human review</span><br><span class="small muted">AI review failed validation twice</span></td><td><a href="#detail">Open</a></td></tr>
+      <tr><td>Chris Moreno</td><td>M2 Production bug</td><td>1.8</td><td><span class="pill grey">Changes requested · retrying</span></td><td><a href="#detail">Open</a></td></tr>
+    </table>
+  </div>
+
+  <div class="card" id="detail">
+    <div class="row between">
+      <h2>Jordan Lee · M3 Design review</h2>
+      <span class="pill warn">Flagged: "I answered the staleness question in follow-up 2"</span>
+    </div>
+    <div class="grid g2">
+      <div>
+        <h3>AI rubric scores</h3>
+        <table>
+          <tr><th>Item</th><th>AI</th><th>Evidence</th></tr>
+          <tr><td>Considered alternatives</td><td>4</td><td><blockquote>"I compared a composite index, full-text search and a cache"</blockquote></td></tr>
+          <tr><td>Trade-offs and failure cases</td><td>1</td><td class="small">"No evidence found about stale results."</td></tr>
+          <tr><td>Answered follow-ups</td><td>3</td><td><blockquote>"we fall back to MySQL if Redis is down"</blockquote></td></tr>
+        </table>
+        <h3 style="margin-top:12px">Design-review conversation (graded)</h3>
+        <blockquote><strong>Follow-up 2 · Rosa:</strong> What happens when a new listing is posted?<br>
+          <strong>Jordan:</strong> "it shows up after at most 60 seconds, which is fine for listings — the TTL is how we invalidate"</blockquote>
+        <p class="small muted">In M3 the whole conversation is the submission, so this answer counts. The AI missed it.</p>
+      </div>
+      <div>
+        <h3>Override</h3>
+        <label>Trade-offs and failure cases — new score</label>
+        <select><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+        <label>Reason (required, shown to the student)</label>
+        <textarea style="min-height:90px">Follow-up 2 explains staleness and that the 60 s TTL is the invalidation strategy. That meets this item at level 3.</textarea>
+        <div class="row" style="margin-top:12px">
+          <a class="btn" href="#">Save override</a>
+          <a class="btn ghost" href="#">Keep AI score</a>
+        </div>
+        <p class="small muted">Logged: who, when, old score, new score, reason. The promotion rule re-runs with the new score.</p>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

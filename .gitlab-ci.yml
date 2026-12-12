@@ -1,0 +1,162 @@
+# The GitLab pipeline CourseQuest was built with, kept here as a reference with placeholders.
+# Every pipeline runs the lint and test jobs, SAST and secret detection. On main it also builds
+# the three images and deploys them to the VM (deploy/README.md), once GCP_PROJECT is set.
+
+stages:
+  - lint
+  - test
+  - secret-detection
+  - build
+  - deploy
+
+variables:
+  SECRET_DETECTION_ENABLED: 'true'
+  # Where main deploys to: the values that deploy/README.md, step 5, prints. None of these is a
+  # secret. Replace each <...> placeholder with your own value. If GCP_PROJECT is empty,
+  # build_and_push and deploy do not run.
+  # Empty here, so the deploy stays off. Set it to your Google Cloud project ID to turn it on.
+  GCP_PROJECT: ''
+  GCP_ZONE: us-central1-a
+  VM_NAME: coursequest-vm
+  WIF_PROVIDER: 'projects/<GCP_PROJECT_NUMBER>/locations/global/workloadIdentityPools/gitlab/providers/coursequest'
+  DEPLOY_SA: 'coursequest-deployer@<GCP_PROJECT_ID>.iam.gserviceaccount.com'
+
+include:
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Secret-Detection.gitlab-ci.yml
+
+sast:
+  stage: test
+
+secret_detection:
+  stage: secret-detection
+
+# --- lint ------------------------------------------------------------------
+
+python-lint:
+  stage: lint
+  image: python:3.12-slim
+  rules:
+    - exists:
+        - backend/**/*.py
+  script:
+    - pip install --quiet ruff
+    - ruff check backend runner
+
+typescript-typecheck:
+  stage: lint
+  image: node:20
+  rules:
+    - exists:
+        - frontend/package.json
+  script:
+    - cd frontend
+    - npm ci || npm install
+    - npx tsc --noEmit
+
+frontend-lint:
+  stage: lint
+  image: node:20
+  rules:
+    - exists:
+        - frontend/package.json
+  script:
+    - cd frontend
+    - npm ci
+    - npm run lint
+
+# --- test ------------------------------------------------------------------
+
+backend-tests:
+  stage: test
+  image: python:3.12-slim
+  rules:
+    - exists:
+        - backend/tests/**/*.py
+  variables:
+    # The tests mock the model, so they need no credentials.
+    MODEL_PROVIDER: mock
+  script:
+    - cd backend
+    - if [ -f requirements.txt ]; then pip install --quiet -r requirements.txt; else pip install --quiet -e .; fi
+    - pip install --quiet pytest
+    - pytest -q
+
+frontend-tests:
+  stage: test
+  image: node:20
+  rules:
+    - exists:
+        - frontend/package.json
+  script:
+    # Unit tests mock fetch, so they need no backend and no credentials.
+    - cd frontend
+    - npm ci
+    - npm test
+
+# --- build and deploy, from main only (deploy/README.md) -------------------------------------
+
+build_and_push:
+  stage: build
+  # mirror.gcr.io is Google's mirror of Docker Hub: a shared GitLab runner would otherwise hit
+  # Docker Hub's limit on anonymous pulls.
+  image: mirror.gcr.io/library/docker:27.5-cli
+  services:
+    - name: mirror.gcr.io/library/docker:27.5-dind
+      alias: docker
+      command: ["--registry-mirror=https://mirror.gcr.io"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ''
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" && $GCP_PROJECT
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - docker build -f nginx/Dockerfile -t "$CI_REGISTRY_IMAGE/web:$CI_COMMIT_SHORT_SHA" .
+    - docker build -t "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA" ./backend
+    - docker build -t "$CI_REGISTRY_IMAGE/runner:$CI_COMMIT_SHORT_SHA" ./runner
+    - for image in web backend runner; do docker push "$CI_REGISTRY_IMAGE/$image:$CI_COMMIT_SHORT_SHA"; done
+
+deploy:
+  stage: deploy
+  image: gcr.io/google.com/cloudsdktool/google-cloud-cli:slim
+  # One deploy at a time: a second merge waits for the first to finish.
+  resource_group: production
+  needs: [build_and_push]
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" && $GCP_PROJECT
+  # A short-lived ID token from GitLab, exchanged for the deploy service account through
+  # Workload Identity Federation. No secret is stored anywhere. The audience is the GitLab
+  # instance's URL, the provider's allowed audience (deploy/README.md, step 5).
+  id_tokens:
+    GITLAB_OIDC_TOKEN:
+      aud: '<GITLAB_URL>'
+  variables:
+    CLOUDSDK_CORE_PROJECT: $GCP_PROJECT
+  before_script:
+    - echo "$GITLAB_OIDC_TOKEN" > .oidc_token
+    - gcloud iam workload-identity-pools create-cred-config "$WIF_PROVIDER" --service-account="$DEPLOY_SA" --credential-source-file=.oidc_token --output-file=.gcp_creds.json
+    - gcloud auth login --cred-file=.gcp_creds.json
+  script:
+    # The compose file and the mission packages (the backend mounts them read-only).
+    - tar -czf missions.tgz missions
+    - gcloud compute scp docker-compose.prod.yml missions.tgz "$VM_NAME":~ --zone "$GCP_ZONE" --tunnel-through-iap --quiet
+    # Swap in the new missions, pull the images CI just built, start them, then wait for
+    # /api/health, which also checks the database. The registry password goes over stdin.
+    # /srv/app is readable by root only, so the check for the old missions needs sudo too: the
+    # deploy user cannot see inside it. mv -T never moves the new folder into an old one; it fails.
+    - >
+      echo "$CI_REGISTRY_PASSWORD" | gcloud compute ssh "$VM_NAME" --zone "$GCP_ZONE" --tunnel-through-iap --quiet --command "
+      set -e;
+      sudo mv ~/docker-compose.prod.yml /srv/app/docker-compose.yml;
+      sudo rm -rf /srv/app/missions.new && sudo mkdir /srv/app/missions.new;
+      sudo tar -xzf ~/missions.tgz -C /srv/app/missions.new --strip-components=1 && rm ~/missions.tgz;
+      sudo rm -rf /srv/app/missions.old; if sudo test -d /srv/app/missions; then sudo mv -T /srv/app/missions /srv/app/missions.old; fi;
+      sudo mv -T /srv/app/missions.new /srv/app/missions;
+      sudo docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin;
+      sudo CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE IMAGE_TAG=$CI_COMMIT_SHORT_SHA sh -c 'cd /srv/app && docker compose pull && docker compose up -d --remove-orphans';
+      sudo docker logout $CI_REGISTRY;
+      for i in \$(seq 1 30); do curl -fsS http://localhost/api/health && exit 0; sleep 3; done;
+      echo 'The app did not answer /api/health within 90 s'; exit 1"
+  after_script:
+    - rm -f .oidc_token .gcp_creds.json

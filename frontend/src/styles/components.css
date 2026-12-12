@@ -1,0 +1,789 @@
+/* Building blocks shared by every screen. Page layouts live next to their pages, scoped under the
+   page's root class (home/home.css, under .home). */
+
+/* ---------- Buttons and links ---------- */
+
+/* The one primary action in a view: ink fill, 48 px tall. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-primary);
+  padding: 0 var(--space-24);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--ink-fill);
+  color: var(--on-ink);
+  font: inherit;
+  font-size: var(--text-compact);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* A quieter button for everything else: outlined, 44 px tall. */
+.button-outline {
+  min-height: var(--target);
+  padding: 0 var(--space-16);
+  border-color: var(--rule-strong);
+  background: transparent;
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* aria-disabled, not disabled, so the button keeps keyboard focus while it waits. */
+.button[aria-disabled='true'] {
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+.button-outline[aria-disabled='true'] {
+  color: var(--text-2);
+}
+
+/* A waiting ink button turns grey: secondary text on ink would be unreadable. */
+.button:not(.button-outline)[aria-disabled='true'] {
+  border-color: var(--rule-strong);
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+/* aria-disabled does not get the browser's disabled style, so give forced colours the system
+   colour for unavailable controls. Both selectors, so this wins over either variant above. */
+@media (forced-colors: active) {
+  .button-outline[aria-disabled='true'],
+  .button:not(.button-outline)[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .button:active:not([aria-disabled='true']) {
+    transform: translateY(1px);
+  }
+}
+
+/* An underlined link with a 44 px target. */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  font-size: var(--text-compact);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.text-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Sheet: a real screen fragment in a white frame, with a caption below ---------- */
+
+.exhibit {
+  min-width: 0;
+}
+
+.exhibit > figcaption {
+  max-width: 38em;
+  margin-top: var(--space-12);
+  color: var(--text-2);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.sheet {
+  overflow: hidden;
+  border: 1px solid var(--rule-frame);
+  border-radius: var(--radius-frame);
+  background: var(--raised);
+}
+
+.sheet-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-16);
+  min-height: var(--space-48);
+  padding: var(--space-8) var(--space-24);
+  border-bottom: 1px solid var(--rule-table);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--text-label);
+  line-height: 1.4;
+}
+
+.sheet-bar strong,
+.sheet-bar .mono {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.sheet-bar .mono {
+  font-size: var(--text-code);
+  font-weight: 400;
+}
+
+.sheet-body {
+  padding: var(--space-24);
+}
+
+/* Balanced like a heading, which evens out the lines of a title that wraps; at a very large text
+   size a long word can still sit alone on a line. Bind only a short phrase in a title with a
+   no-break space, such as "page 2": the sheet clips what does not fit, and at a large text size
+   a longer bound phrase can be wider than a phone's sheet. */
+.sheet-title {
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: var(--tracking-head);
+  text-wrap: balance;
+}
+
+.sheet-title + .ledger {
+  margin-top: var(--space-24);
+}
+
+.sheet-label {
+  margin-top: var(--space-24);
+  color: var(--text-2);
+  font-size: var(--text-label);
+  line-height: 1.4;
+}
+
+.sheet-note {
+  margin-top: var(--space-16);
+  color: var(--text-2);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+/* Who wrote a review, and the verdict: inside a review sheet, on the home page and beside the
+   sign-in form. */
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-16);
+  border-bottom: 1px solid var(--rule-frame);
+}
+
+.byline-who {
+  display: flex;
+  flex-direction: column;
+  margin-right: auto;
+  line-height: 1.3;
+}
+
+.byline-who strong {
+  font-weight: 600;
+}
+
+.byline-who span {
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+/* Where a piece of evidence comes from, on its own line. */
+.source {
+  display: block;
+  margin-top: var(--space-4);
+  color: var(--text-2);
+  font-size: var(--text-label);
+}
+
+@media (max-width: 40em) {
+  .sheet-bar {
+    padding-inline: var(--space-16);
+  }
+
+  .sheet-body {
+    padding: var(--space-16);
+  }
+}
+
+/* Very large text on a small phone (below 12em, 384 px at 200% text size): less padding, so a
+   bound phrase such as "(hidden tests)" fits the sheet's width. */
+@media (max-width: 12em) {
+  .sheet-bar {
+    padding-inline: var(--space-12);
+  }
+
+  .sheet-body {
+    padding: var(--space-12);
+  }
+}
+
+/* ---------- Ledger: label and value rows, optional evidence, a double-ruled total ---------- */
+
+.ledger {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-compact);
+  line-height: 1.5;
+}
+
+.ledger + .ledger {
+  margin-top: var(--space-32);
+}
+
+.ledger caption {
+  padding-bottom: var(--space-8);
+  caption-side: top;
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-align: left;
+}
+
+.ledger th,
+.ledger td {
+  padding: 0;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: baseline;
+  /* A last resort at very large text sizes or with wider text spacing: a word may break rather
+     than push a value out of the sheet. */
+  overflow-wrap: anywhere;
+}
+
+.ledger thead th {
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--rule-frame);
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+
+/* The value column is as wide as its values (width: 1% shrinks it to fit) and the labels take
+   the rest, so the split does not depend on the evidence lines below. */
+.ledger .num {
+  width: 1%;
+  padding-left: var(--space-16);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ledger .ledger-item > * {
+  padding-block: var(--space-12);
+  border-top: 1px solid var(--rule-table);
+}
+
+.ledger tbody .ledger-item:first-child > * {
+  border-top: 0;
+}
+
+.ledger .ledger-item.has-evidence > * {
+  padding-bottom: var(--space-4);
+}
+
+.ledger-item th {
+  font-weight: 500;
+}
+
+.ledger-item td.num {
+  font-weight: 600;
+}
+
+.ledger-evidence td {
+  padding-bottom: var(--space-12);
+  color: var(--text-2);
+}
+
+.ledger-more td {
+  padding-block: var(--space-12);
+  border-top: 1px solid var(--rule-table);
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+.ledger tfoot th,
+.ledger tfoot td {
+  padding-top: var(--space-12);
+  border-top: var(--rule-total);
+  font-weight: 600;
+}
+
+.ledger .unit {
+  color: var(--text-2);
+  font-size: var(--text-small);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 360 px and narrower (also 1280 px at 400% zoom): the unit may drop under the total, so wider
+   text spacing (WCAG 1.4.12) cannot push the scores out of the sheet. */
+@media (max-width: 22.5em) {
+  .ledger tfoot .num {
+    white-space: normal;
+  }
+}
+
+/* 376 px and narrower: in the large ledger the unit always drops under the total, which leaves
+   the labels room for one line. Body text is 17 px from 361 px, so a 360 px limit left
+   "Alternatives considered" a few pixels short up to 367 px. */
+@media (max-width: 23.5em) {
+  .ledger-large tfoot .unit {
+    display: block;
+  }
+}
+
+/* The large version, for a review shown on its own. */
+.ledger-large {
+  font-size: var(--text-quote);
+}
+
+.ledger-large .ledger-item > * {
+  padding-top: var(--space-16);
+}
+
+.ledger-large .ledger-item td.num {
+  font-size: var(--text-title);
+  line-height: 1.2;
+}
+
+.ledger-large .ledger-evidence td {
+  padding-bottom: var(--space-16);
+  font-size: var(--text-body);
+  line-height: 1.55;
+}
+
+.ledger-large tfoot th,
+.ledger-large tfoot td {
+  padding-top: var(--space-16);
+}
+
+.ledger-large tfoot td.num {
+  font-size: var(--text-score);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 40em) {
+  .ledger .num {
+    padding-left: var(--space-12);
+  }
+
+  .ledger + .ledger {
+    margin-top: var(--space-24);
+  }
+
+  .ledger-large {
+    font-size: var(--text-body);
+  }
+
+  .ledger-large .ledger-item > * {
+    padding-top: var(--space-12);
+  }
+
+  .ledger-large .ledger-evidence td {
+    padding-bottom: var(--space-12);
+  }
+
+  .ledger-large tfoot td.num {
+    font-size: var(--text-subhead);
+  }
+}
+
+/* Very large text on a phone (below 17em, which is 408 px at 150% text size and narrower than any
+   phone at the default size): each value goes under its label, so a label has the sheet's full
+   width instead of a column a few letters wide, and no word breaks inside. The column headings
+   are hidden from sight (not from screen readers), like .visually-hidden. Ledger's explicit table
+   roles keep the table semantics that some browsers drop once a table is no longer display: table. */
+@media (max-width: 17em) {
+  .ledger,
+  .ledger caption,
+  .ledger tbody,
+  .ledger tfoot,
+  .ledger tr,
+  .ledger th,
+  .ledger td {
+    display: block;
+  }
+
+  .ledger thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The rule under the hidden column headings moves under the caption. */
+  .ledger caption {
+    border-bottom: 1px solid var(--rule-frame);
+  }
+
+  .ledger .num {
+    width: auto;
+    padding-left: 0;
+    text-align: left;
+  }
+
+  /* One rule above each item, over its label, and none between a label and its value. */
+  .ledger .ledger-item > th,
+  .ledger tfoot th {
+    padding-bottom: var(--space-4);
+  }
+
+  .ledger .ledger-item > .num,
+  .ledger tfoot .num {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+/* ---------- Tag ---------- */
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.tag {
+  display: inline-block;
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-tag);
+  background: var(--raised);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* ---------- Terminal: wraps instead of scrolling, so it never needs focus ---------- */
+
+.terminal {
+  margin-top: var(--space-24);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--rule-table);
+  border-radius: var(--radius-control);
+  background: var(--code-bg);
+  color: var(--text);
+  font-size: var(--text-code);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.terminal code {
+  font-size: inherit;
+}
+
+.terminal .prompt {
+  color: var(--text-2);
+}
+
+.terminal .fail {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.terminal .pass {
+  color: var(--success);
+  font-weight: 600;
+}
+
+/* ---------- Status: a shape plus a word, never colour alone ---------- */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--status-colour);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* The shape inherits the status colour, so forced colours turn it into the system text colour. */
+.status-shape {
+  flex: none;
+  width: 11px;
+  height: 11px;
+}
+
+.status-ok {
+  --status-colour: var(--success);
+}
+
+.status-bad {
+  --status-colour: var(--danger);
+}
+
+.status-waiting {
+  --status-colour: var(--warning);
+}
+
+.status-checking,
+.status-later {
+  --status-colour: var(--text-2);
+}
+
+/* The seconds beside a wait for an AI answer (Waiting): secondary, in figures of one width. */
+.waiting-seconds {
+  color: var(--text-2);
+  font-size: var(--text-small);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Level meter: three segments plus the level's name ---------- */
+
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.level-meter {
+  display: inline-flex;
+  gap: var(--space-4);
+}
+
+.level-meter > span {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--rule-strong);
+}
+
+.level-meter > [data-on='true'] {
+  border-color: var(--text);
+  background: var(--text);
+}
+
+@media (forced-colors: active) {
+  .level-meter > span {
+    border-color: CanvasText;
+    background: Canvas;
+    forced-color-adjust: none;
+  }
+
+  .level-meter > [data-on='true'] {
+    background: CanvasText;
+  }
+}
+
+/* ---------- Avatar: one neutral style for every AI character ---------- */
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border: 1px solid var(--rule-frame);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ---------- Quotes ---------- */
+
+/* A student's own words: serif, highlighted, quotation marks outside the highlight. */
+q.voice {
+  color: var(--text);
+  font-size: 1.06em;
+}
+
+/* Words a person wrote, set apart as a block (a customer, a teammate's handoff). */
+blockquote.voice {
+  font-size: var(--text-quote);
+  line-height: 1.55;
+}
+
+/* ---------- Record: logged fields, as a description list ---------- */
+
+.record {
+  font-size: var(--text-compact);
+  line-height: 1.5;
+}
+
+.record > div {
+  display: grid;
+  grid-template-columns: 8.2em minmax(0, 1fr);
+  column-gap: var(--space-16);
+  padding-block: var(--space-12);
+  border-top: 1px solid var(--rule-table);
+}
+
+.record > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.record dt {
+  color: var(--text-2);
+  font-size: var(--text-label);
+  line-height: 1.75;
+}
+
+.record .reason {
+  font-size: var(--text-body);
+  line-height: 1.55;
+}
+
+/* A changed score, in words: the old score muted, the new one bold. No strike: a struck 1 reads
+   as a 4. The del and ins elements keep their meaning for screen readers. */
+.score-was {
+  color: var(--text-2);
+}
+
+.score-change del {
+  text-decoration: none;
+}
+
+.score-change ins {
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+}
+
+@media (max-width: 40em) {
+  .record > div {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-4);
+    padding-block: var(--space-8);
+  }
+}
+
+/* ---------- Steps: a real sequence, numbers hanging in the margin ---------- */
+
+.steps {
+  padding-left: 1.7em;
+}
+
+.steps > li {
+  padding-block: var(--space-16) var(--space-24);
+  border-top: 1px solid var(--rule-table);
+}
+
+.steps > li::marker {
+  color: var(--text-2);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  font-variant-numeric: normal;
+}
+
+.steps p {
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 40em) {
+  .steps > li {
+    padding-block: var(--space-12) var(--space-16);
+  }
+}
+
+/* Very large text on a small phone (below 12em, 384 px at 200% text size): each number goes
+   above its step instead of in a margin, which gives the text that margin's width back. */
+@media (max-width: 12em) {
+  .steps {
+    padding-left: 0;
+    list-style-position: inside;
+  }
+}
+
+@media (min-width: 56.25em) {
+  .steps {
+    padding-left: 0;
+  }
+}
+
+/* ---------- Rule statement: a written rule, set off by two rules ---------- */
+
+.rule-statement {
+  padding-block: var(--space-16) var(--space-24);
+  border-block: 1px solid var(--rule-frame);
+  font-size: var(--text-subhead);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: var(--tracking-head);
+  text-wrap: balance;
+}
+
+/* ---------- Chat: a speaker column and the lines ---------- */
+
+.chat {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-8) var(--space-16);
+}
+
+.chat > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+
+.chat-who {
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.chat-line.voice {
+  font-size: var(--text-quote);
+  line-height: 1.5;
+}
+
+/* Very large text on a small phone (12em is 384 px at 200% text size, and narrower than any phone
+   at the default size): the speaker goes above the line, which then has the sheet's full width
+   instead of a column one word wide. */
+@media (max-width: 12em) {
+  .chat {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A label sits close above the thing it labels. */
+.sheet-label + .chat,
+.sheet-label + .terminal {
+  margin-top: var(--space-8);
+}
+
+/* ---------- Note: an aside under a rule ---------- */
+
+.note {
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--rule-table);
+  color: var(--text-2);
+}
+
+.note strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ---------- Forced colours: frames stay visible ---------- */
+
+@media (forced-colors: active) {
+  .sheet,
+  .tag,
+  .avatar {
+    border-color: CanvasText;
+  }
+}

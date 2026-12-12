@@ -1,0 +1,879 @@
+/* Screen 3, the mission workspace (WorkspacePage.tsx). A tool, so it uses the whole window:
+   from 1100 px the page stops scrolling and each pane scrolls on its own, panes divided by 1 px
+   rules as in an editor. Narrower, the panes stack and the page scrolls. */
+
+/* ---------- The header spans the window too, so the wordmark lines up with the mission bar ---------- */
+
+.app:has(> main > .workspace) .app-header .wrap {
+  max-width: none;
+  padding-inline: var(--space-24);
+}
+
+/* ---------- The mission bar ---------- */
+
+.workspace .ws-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-32);
+  padding: var(--space-12) var(--space-24);
+  border-bottom: 1px solid var(--rule);
+}
+
+.workspace .ws-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-16);
+  margin-right: auto;
+}
+
+.workspace .ws-ids {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-2);
+  font-size: var(--text-label);
+}
+
+.workspace .ws-time,
+.workspace .ws-save {
+  font-size: var(--text-small);
+}
+
+.workspace .ws-time {
+  color: var(--text-2);
+}
+
+/* ---------- Panes ---------- */
+
+.workspace .ws-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workspace .ws-side {
+  padding: var(--space-16) var(--space-16) var(--space-32);
+}
+
+.workspace .ws-chat {
+  padding: var(--space-16) var(--space-24) var(--space-24);
+}
+
+.workspace .ws-heading {
+  font-size: var(--text-compact);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.workspace .ws-note {
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+@media (min-width: 760px) {
+  .workspace .ws-body {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+
+  .workspace .ws-side {
+    border-right: 1px solid var(--rule);
+  }
+
+  .workspace .ws-chat {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--rule);
+  }
+}
+
+@media (max-width: 759.98px) {
+  .workspace .ws-side,
+  .workspace .ws-main {
+    border-bottom: 1px solid var(--rule);
+  }
+}
+
+/* ---------- The whole window, from 1100 px (after the narrower layouts it overrides) ---------- */
+
+@media (min-width: 1100px) {
+  .app:has(> main > .workspace) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  .app:has(> main > .workspace) > main {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .workspace .ws-body {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: 17rem minmax(0, 1fr) 24rem;
+  }
+
+  .workspace .ws-side,
+  .workspace .ws-chat {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .workspace .ws-main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .workspace .ws-doc {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .workspace .ws-doc:has(.editor) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .workspace .ws-doc .editor {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .workspace .ws-doc .editor .cm-editor {
+    height: 100%;
+  }
+
+  .workspace .ws-tests {
+    max-height: 42%;
+    overflow-y: auto;
+  }
+
+  .workspace .ws-chat {
+    display: flex;
+    flex-direction: column;
+    grid-column: auto;
+    border-top: 0;
+    border-left: 1px solid var(--rule);
+  }
+
+  .workspace .ws-conversation {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+/* A window less than 1000 px tall in the whole-window layout, such as a 13- or 14-inch laptop.
+   The chat's heading, the two people, the note and the message box take about 500 px, which left
+   the conversation, the one part allowed to shrink, a few lines. Here it never shrinks below its
+   turns, and the chat pane, which scrolls already, scrolls as one column, so an answer can use
+   the pane's full height. With room to spare the conversation still fills the pane and the
+   message box stays at the bottom. 62.5em is 1000 px at the default text size. */
+@media (min-width: 1100px) and (max-height: 62.5em) {
+  .workspace .ws-conversation {
+    flex: 1 0 auto;
+    overflow-y: visible;
+  }
+}
+
+/* ---------- Files ---------- */
+
+.workspace .ws-side > * + * {
+  margin-top: var(--space-24);
+}
+
+.workspace .ws-files .ws-heading {
+  margin-bottom: var(--space-8);
+}
+
+/* The whole tree opens and closes under its heading. */
+.workspace .ws-summary {
+  display: list-item;
+  min-height: var(--target);
+  padding-top: var(--space-8);
+  cursor: pointer;
+}
+
+.workspace .ws-summary .ws-heading {
+  display: inline;
+}
+
+.workspace .file-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: var(--target);
+  padding: 0 var(--space-8);
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-small);
+  text-align: left;
+  cursor: pointer;
+}
+
+.workspace .file-button:hover .file-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The open file: an ink bar and the grey surface, as the demo marks its current step. */
+.workspace .file-button[aria-current='true'] {
+  border-left-color: var(--text);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.workspace .file-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-block: var(--space-4);
+}
+
+.workspace .file-name {
+  font-size: var(--text-code);
+  overflow-wrap: anywhere;
+}
+
+.workspace .file-folder {
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.workspace .file-edited {
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+
+.workspace .file-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workspace .file-tree > ul {
+  margin-top: var(--space-4);
+}
+
+.workspace .file-tree ul ul {
+  margin-left: var(--space-8);
+  padding-left: var(--space-8);
+  border-left: 1px solid var(--rule);
+}
+
+.workspace .file-tree li summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: 0 var(--space-8);
+  color: var(--text-2);
+  font-size: var(--text-code);
+  cursor: pointer;
+}
+
+.workspace .file-tree > .ws-note {
+  margin-top: var(--space-8);
+}
+
+/* ---------- Rubric ---------- */
+
+.workspace .ws-rubric {
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--rule-frame);
+}
+
+.workspace .rubric-list {
+  margin: var(--space-8) 0 var(--space-12);
+  padding-left: var(--space-24);
+  font-size: var(--text-small);
+}
+
+.workspace .rubric-list li + li {
+  margin-top: var(--space-8);
+}
+
+/* ---------- Tabs ---------- */
+
+.workspace .ws-tabs {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+.workspace .ws-tab {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  border-right: 1px solid var(--rule);
+}
+
+.workspace .ws-tab[data-current] {
+  background: var(--page);
+}
+
+.workspace .ws-tab-open,
+.workspace .ws-tab-close {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.workspace .ws-tab-open {
+  padding: 0 var(--space-12) 0 var(--space-16);
+  font-size: var(--text-code);
+}
+
+.workspace .ws-tab-open[aria-current='true'] {
+  border-bottom-color: var(--text);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.workspace .ws-tab-close {
+  justify-content: center;
+  width: var(--target);
+}
+
+.workspace .ws-tab-close:hover,
+.workspace .ws-tab-open:hover {
+  color: var(--text);
+}
+
+/* ---------- The document: the ticket or a file ---------- */
+
+.workspace .ws-ticket {
+  max-width: 44rem;
+  padding: var(--space-24);
+}
+
+.workspace .ws-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-16);
+  padding: var(--space-8) var(--space-16);
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--text-code);
+}
+
+.workspace .ws-doc > .ws-note {
+  padding: var(--space-8) var(--space-16);
+  border-top: 1px solid var(--rule);
+}
+
+.workspace .ws-doc > [role='status'],
+.workspace .ws-doc > .form-alert {
+  margin: var(--space-24);
+}
+
+.workspace .ws-save-problem {
+  padding: var(--space-12) var(--space-16) 0;
+}
+
+.workspace .ws-save-problem .text-link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ---------- The ticket ---------- */
+
+.workspace .brief {
+  margin-top: var(--space-16);
+}
+
+.workspace .brief > * + * {
+  margin-top: var(--space-16);
+}
+
+.workspace .brief h3 {
+  margin-top: var(--space-24);
+  font-size: var(--text-h3);
+}
+
+.workspace .brief ul {
+  padding-left: var(--space-24);
+}
+
+.workspace .brief li + li,
+.workspace .brief li > ul {
+  margin-top: var(--space-8);
+}
+
+.workspace .brief hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.workspace .brief blockquote.voice {
+  padding-left: var(--space-16);
+  border-left: 2px solid var(--rule-frame);
+}
+
+.workspace .brief-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-24);
+  font-size: var(--text-small);
+}
+
+.workspace .brief-facts > div {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.workspace .brief-facts dt {
+  color: var(--text-2);
+}
+
+.workspace .brief-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ---------- The editor (CodeMirror), in the tokens ---------- */
+
+.workspace .editor .cm-editor {
+  min-height: 20rem;
+  max-height: 75vh;
+  background: var(--code-bg);
+  color: var(--text);
+  font-size: var(--text-code);
+}
+
+/* In the whole-window layout the editor fills what the tabs and the tests leave. */
+@media (min-width: 1100px) {
+  .workspace .editor .cm-editor {
+    min-height: 0;
+    max-height: none;
+  }
+}
+
+.workspace .editor .cm-editor .cm-scroller {
+  font-family: var(--font-mono);
+  line-height: 1.6;
+}
+
+.workspace .editor .cm-editor .cm-gutters {
+  border-right: 1px solid var(--rule);
+  background: var(--code-bg);
+  color: var(--text-2);
+}
+
+.workspace .editor .cm-editor.cm-focused {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.workspace .editor .cm-editor .cm-cursor {
+  border-left-color: var(--text);
+}
+
+.workspace .editor .cm-editor .cm-selectionBackground,
+.workspace .editor .cm-editor.cm-focused .cm-selectionBackground {
+  background: var(--rule);
+}
+
+.workspace .editor .cm-editor .cm-searchMatch,
+.workspace .editor .cm-editor .cm-selectionMatch {
+  background: var(--surface);
+  outline: 1px solid var(--rule-strong);
+}
+
+.workspace .editor .cm-editor .cm-panels {
+  border-color: var(--rule);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+}
+
+.workspace .tok-keyword {
+  color: var(--syntax-keyword);
+}
+
+.workspace .tok-string,
+.workspace .tok-string2 {
+  color: var(--syntax-string);
+}
+
+.workspace .tok-number,
+.workspace .tok-bool,
+.workspace .tok-atom,
+.workspace .tok-literal {
+  color: var(--syntax-number);
+}
+
+.workspace .tok-definition {
+  color: var(--syntax-function);
+}
+
+.workspace .tok-typeName,
+.workspace .tok-className,
+.workspace .tok-namespace {
+  color: var(--syntax-type);
+}
+
+.workspace .tok-propertyName {
+  color: var(--syntax-property);
+}
+
+.workspace .tok-comment {
+  color: var(--syntax-comment);
+  font-style: italic;
+}
+
+.workspace .tok-operator,
+.workspace .tok-punctuation {
+  color: var(--syntax-operator);
+}
+
+.workspace .tok-meta,
+.workspace .tok-macroName {
+  color: var(--syntax-meta);
+}
+
+.workspace .tok-invalid {
+  color: var(--syntax-invalid);
+}
+
+.workspace .tok-heading,
+.workspace .tok-strong {
+  font-weight: 600;
+}
+
+.workspace .tok-emphasis {
+  font-style: italic;
+}
+
+/* ---------- Tests ---------- */
+
+.workspace .ws-tests {
+  border-top: 1px solid var(--rule-frame);
+}
+
+.workspace .ws-tests-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-16);
+  padding: var(--space-12) var(--space-16);
+}
+
+.workspace .ws-tests-body {
+  padding: 0 var(--space-16) var(--space-16);
+}
+
+.workspace .ws-tests-body > * + * {
+  margin-top: var(--space-12);
+}
+
+.workspace .ws-tests-status:empty {
+  display: none;
+}
+
+.workspace .ws-when {
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+.workspace .test-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workspace .test-list li {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 0 var(--space-12);
+  padding: var(--space-8) 0;
+  border-top: 1px solid var(--rule-table);
+}
+
+.workspace .test-name {
+  font-size: var(--text-code);
+  overflow-wrap: anywhere;
+}
+
+.workspace .test-file {
+  grid-column: 2;
+  color: var(--text-2);
+  font-size: var(--text-label);
+  overflow-wrap: anywhere;
+}
+
+.workspace .test-output summary {
+  min-height: var(--target);
+  padding-top: var(--space-12);
+  font-size: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workspace .test-output .terminal {
+  margin-top: var(--space-8);
+}
+
+/* ---------- Chat ---------- */
+
+.workspace .ws-chat .ws-heading {
+  margin-bottom: var(--space-12);
+}
+
+.workspace .chat-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-8);
+}
+
+.workspace .chat-choice-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--target-primary);
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The one being asked: framed 2 px in ink, as a chosen tile is. */
+.workspace .chat-choice-button[aria-pressed='true'] {
+  border: 2px solid var(--text);
+  padding: calc(var(--space-8) - 1px) calc(var(--space-12) - 1px);
+}
+
+.workspace .chat-choice-name,
+.workspace .chat-choice-role {
+  display: block;
+  line-height: 1.3;
+}
+
+.workspace .chat-choice-name {
+  font-size: var(--text-compact);
+  font-weight: 600;
+}
+
+.workspace .chat-choice-role {
+  color: var(--text-2);
+  font-size: var(--text-label);
+}
+
+.workspace .chat-choice + .ws-note {
+  margin-top: var(--space-8);
+}
+
+.workspace .ws-conversation {
+  margin: var(--space-16) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workspace .ws-conversation-empty {
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--rule);
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+.workspace .turn {
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--rule);
+}
+
+.workspace .turn-who {
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.workspace .turn-line {
+  margin-top: var(--space-4);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.workspace .turn-line .terminal {
+  margin: var(--space-8) 0;
+}
+
+.workspace .turn-note {
+  margin-top: var(--space-8);
+}
+
+.workspace .turn-line.voice {
+  font-size: var(--text-quote);
+  line-height: 1.5;
+}
+
+.workspace .chat-sources {
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-small);
+}
+
+.workspace .chat-sources li {
+  padding-left: var(--space-12);
+  border-left: 2px solid var(--rule-frame);
+}
+
+.workspace .chat-sources li + li {
+  margin-top: var(--space-8);
+}
+
+.workspace .chat-sources .source {
+  display: block;
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.workspace .chat-form {
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--rule-frame);
+}
+
+.workspace .chat-busy:empty {
+  display: none;
+}
+
+.workspace .chat-busy,
+.workspace .chat-form .form-alert {
+  margin-bottom: var(--space-12);
+}
+
+.workspace .chat-input {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+.workspace .chat-form .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+  margin-top: var(--space-12);
+}
+
+/* ---------- Pull request ---------- */
+
+.workspace .ws-pr {
+  max-width: 44rem;
+  padding: var(--space-24);
+}
+
+.workspace .ws-pr > .ws-note {
+  margin-top: var(--space-8);
+}
+
+.workspace .ws-pr-form {
+  margin-top: var(--space-24);
+}
+
+.workspace .ws-pr-description {
+  min-height: 14rem;
+  resize: vertical;
+}
+
+/* ---------- The design review (M3), in the tab beside the ticket ---------- */
+
+.workspace .ws-design {
+  max-width: 44rem;
+  padding: var(--space-24);
+}
+
+.workspace .ws-design > .ws-note {
+  margin-top: var(--space-8);
+}
+
+/* The conversation so far: who speaks on the left, the line beside it; rows under 1 px rules. */
+.workspace .ws-design-chat {
+  margin: var(--space-24) 0 0;
+  padding: 0;
+  list-style: none;
+  row-gap: 0;
+}
+
+.workspace .ws-design-chat > li {
+  padding-block: var(--space-12);
+  border-top: 1px solid var(--rule-table);
+}
+
+.workspace .ws-design-chat > li:last-child {
+  border-bottom: 1px solid var(--rule-table);
+}
+
+/* The student's words as they wrote them, line breaks kept. */
+.workspace .ws-design-line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.workspace .ws-design > .form-alert {
+  margin-top: var(--space-24);
+}
+
+.workspace .ws-design-form,
+.workspace .ws-design-done {
+  margin-top: var(--space-24);
+}
+
+.workspace .ws-design-done .form-actions {
+  margin-top: var(--space-16);
+}
+
+.workspace .ws-design-text {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.workspace .ws-design-finish-note {
+  margin-top: var(--space-12);
+}
+
+/* On a phone the speaker goes above the line, so the line keeps the pane's width. */
+@media (max-width: 47.5em) {
+  .workspace .ws-design-chat,
+  .workspace .ws-design-chat > li {
+    display: block;
+  }
+
+  .workspace .ws-design-chat .chat-line {
+    margin-top: var(--space-4);
+  }
+}
