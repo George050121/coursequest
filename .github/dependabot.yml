@@ -1,0 +1,8 @@
+# Keeps the pinned action SHAs in .github/workflows current. The application's own dependencies
+# are pinned on purpose (backend/requirements.txt, runner/requirements.txt, package-lock.json).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
