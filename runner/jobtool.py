@@ -58,23 +58,35 @@ def read(path: str, limit: str) -> None:
 
 
 def wipe(folder: str) -> None:
-    # First make every folder writable (a job may have taken its own rights away), then delete
-    # bottom-up. os.walk does not follow symbolic links, so this stays inside the folder.
-    for parent, folders, _ in os.walk(folder):
-        for name in folders:
-            path = os.path.join(parent, name)
-            if not os.path.islink(path):
-                os.chmod(path, 0o700)
-    for parent, folders, files in os.walk(folder, topdown=False):
-        for name in files:
-            os.unlink(os.path.join(parent, name))
-        for name in folders:
-            path = os.path.join(parent, name)
-            if os.path.islink(path):
-                os.unlink(path)
-            else:
-                os.rmdir(path)
-    if os.listdir(folder):
+    """Deletes everything inside folder, as its owner, after every process of the job has gone.
+
+    A job may have taken its own rights away (chmod 0, its home folder included) or built a tree
+    deeper than a path can name (PATH_MAX) and than Python can recurse. So this gives rights back
+    as it goes and walks one level at a time with chdir: no long paths, no recursion, no open
+    folders held. Symbolic links are deleted, never followed. No process of the job's users runs
+    any more (supervisor.reset), so nothing changes while this walks."""
+    if os.stat(folder).st_uid == os.getuid():  # the home folders; /work/dN belongs to root
+        os.chmod(folder, 0o700)
+    os.chdir(folder)
+    entered: list[str] = []  # the folders below `folder` this is in, top first
+    while True:
+        below = None
+        with os.scandir(".") as entries:
+            for entry in entries:
+                if entry.is_dir(follow_symlinks=False):
+                    below = entry.name
+                    break
+                os.unlink(entry.name)
+        if below is not None:
+            os.chmod(below, 0o700)  # a real folder, not a link (checked above)
+            os.chdir(below)
+            entered.append(below)
+        elif entered:
+            os.chdir("..")
+            os.rmdir(entered.pop())
+        else:
+            break
+    if os.listdir("."):
         sys.exit(1)
 
 

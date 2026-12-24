@@ -13,7 +13,8 @@ Two slots, each with its own users and folders (each folder is its own tmpfs):
     /work/sN  studentN   the workspace; in a visible or starting-code run, everything runs here
     /work/gN  graderN    the hidden tests, the grader's conftest and its report (hidden runs)
     /work/dN  jobN group the app's SQLite file and Unix socket, shared by studentN and graderN
-    /work/out root       what the job printed, written through a file this process opened
+    /work/out root       what the job printed, written through a file this process opened;
+                         deleted after each job (reset)
 
 Kinds of job:
 - visible, starting_code: pytest on `tests` as the student. The output goes back.
@@ -61,8 +62,17 @@ MAX_CASES = 1000
 MAX_NAME = 500
 APP_START_SECONDS = 15
 STEP_SECONDS = 20  # unpacking, reading a report, cleaning up
+# The longest a job and its cleanup can take: a slot busy for longer is stuck.
+DRAIN_SECONDS = MAX_TIMEOUT_SECONDS + 4 * STEP_SECONDS
+OUT = WORK / "out"  # one tmpfs for both slots (16 MB)
+HEARTBEAT = OUT / "alive"
 
 log = logging.getLogger("runner")
+
+# Set when a slot could not be cleaned up: main() stops taking jobs and exits (fail closed).
+BROKEN = threading.Event()
+# Slot number -> when its job started, for the slots running a job.
+BUSY_SINCE: dict[int, float] = {}
 
 
 class BadJob(ValueError):
@@ -70,7 +80,7 @@ class BadJob(ValueError):
 
 
 class SlotBroken(RuntimeError):
-    """A slot could not be cleaned up; it is not used again until the container restarts."""
+    """A slot could not be cleaned up. The runner takes no more jobs and restarts (main)."""
 
 
 @dataclass(frozen=True)
@@ -215,21 +225,31 @@ def start(
 
 
 def wait(process: subprocess.Popen, deadline: float) -> bool:
-    """Waits for the process until the deadline. False, with its process group killed, if late."""
+    """Waits for the process until the deadline. False, with the process killed, if late."""
     try:
         process.wait(timeout=max(0.0, deadline - time.monotonic()))
         return True
     except subprocess.TimeoutExpired:
-        stop_group(process)
+        stop(process)
         return False
 
 
-def stop_group(process: subprocess.Popen) -> None:
+def stop(process: subprocess.Popen) -> None:
+    """Kills the process and its process group, then reaps it.
+
+    The job can move its main process into another group (setpgid), so killing the group alone
+    can miss it: the pid itself is killed too. Whatever else the job left running, in any group or
+    session, reset() kills by user. The wait is bounded, so a process that will not die breaks
+    the slot instead of hanging this thread."""
     try:
         os.killpg(process.pid, signal.SIGKILL)
     except ProcessLookupError:
         pass
-    process.wait()
+    process.kill()
+    try:
+        process.wait(timeout=STEP_SECONDS)
+    except subprocess.TimeoutExpired:
+        raise SlotBroken(f"process {process.pid} did not stop") from None
 
 
 def live_processes(uids: set[int]) -> int:
@@ -250,8 +270,15 @@ def live_processes(uids: set[int]) -> int:
     return count
 
 
+def output(slot: Slot, step: str) -> Path:
+    """The file a step of the slot's job prints to. A job can fill it up to the 10 MB file limit,
+    so reset() deletes it: what one job printed never takes the room the next jobs need."""
+    return OUT / f"{slot.number}-{step}.txt"
+
+
 def reset(slot: Slot) -> None:
-    """Kills everything the slot's users still run and empties their folders."""
+    """Kills everything the slot's users still run, deletes what the job printed and empties the
+    users' folders."""
     accounts = (slot.student, slot.grader)
     for _ in range(50):
         if not live_processes({a.uid for a in accounts}):
@@ -261,6 +288,8 @@ def reset(slot: Slot) -> None:
         time.sleep(0.05)
     else:
         raise SlotBroken(f"slot {slot.number}: processes are still running")
+    for path in OUT.glob(f"{slot.number}-*.txt"):
+        path.unlink(missing_ok=True)
     for account in accounts:
         if tool(account, "wipe", str(account.home)).returncode != 0:
             raise SlotBroken(f"slot {slot.number}: {account.home} is not empty")
@@ -360,7 +389,7 @@ def run_pytest(slot: Slot, job: Job, began: float, ran_at: datetime) -> dict:
         "-p", "no:cacheprovider", "--color=no", "--tb=short", "-q",
         f"--junitxml={report}", "-o", "junit_family=xunit1",
     ]  # fmt: skip
-    output_file = WORK / "out" / f"{slot.number}.txt"
+    output_file = output(slot, "pytest")
     with open(output_file, "wb") as out:
         process = start(student, command, cwd=workspace, seconds=job.timeout_seconds, stdout=out.fileno())
         finished = wait(process, began + job.timeout_seconds)
@@ -378,8 +407,8 @@ def run_hidden(slot: Slot, job: Job, began: float, ran_at: datetime) -> dict:
     socket_path = slot.shared / "app.sock"
     unpack(student, workspace, job.files)
 
-    app_log = WORK / "out" / f"{slot.number}-app.txt"
-    grader_log = WORK / "out" / f"{slot.number}-grader.txt"
+    app_log = output(slot, "app")
+    grader_log = output(slot, "grader")
     with open(app_log, "wb") as out:
         # The schema is the student's SQL, so it runs as the student, with limits.
         schema = start(
@@ -450,7 +479,7 @@ def run_hidden(slot: Slot, job: Job, began: float, ran_at: datetime) -> dict:
                 )
                 finished = wait(grading, deadline)
         finally:
-            stop_group(app)
+            stop(app)
     cases = read_report(grader, report) if finished else []
     return result(run_status(finished, grading.returncode, cases), began, ran_at, cases, None)
 
@@ -493,11 +522,11 @@ def pending_jobs(claimed: set[str]) -> list[Path]:
             continue
         job_file = Path(entry.path, "job.json")
         try:
-            age = now - job_file.stat().st_mtime
+            written = job_file.stat().st_mtime
         except FileNotFoundError:
-            continue  # still being written
-        if age < STALE_SECONDS and not Path(entry.path, "started").exists():
-            jobs.append((job_file.stat().st_mtime, Path(entry.path)))
+            continue  # still being written, or the backend just deleted the folder
+        if now - written < STALE_SECONDS and not Path(entry.path, "started").exists():
+            jobs.append((written, Path(entry.path)))
     claimed.intersection_update(names)  # forget folders the backend has deleted
     return [path for _, path in sorted(jobs)]
 
@@ -527,9 +556,13 @@ def work(slot: Slot, job_dir: Path, free: "queue.Queue[Slot]") -> None:
     finally:
         try:
             reset(slot)
-            free.put(slot)
         except Exception:
-            log.exception("slot %s is not used again", slot.number)
+            # Never give the next job a slot that may still hold this job's files or processes.
+            log.exception("slot %s could not be cleaned up; the runner will restart", slot.number)
+            BROKEN.set()
+        BUSY_SINCE.pop(slot.number, None)
+        if not BROKEN.is_set():
+            free.put(slot)
 
 
 def main() -> None:
@@ -543,7 +576,24 @@ def main() -> None:
     log.info("runner ready: %s slots, jobs in %s", len(slots), JOBS_DIR)
 
     claimed: set[str] = set()
+    drain_until = None
+    last_beat = 0.0
     while True:
+        now = time.monotonic()
+        if BROKEN.is_set():
+            # Fail closed: take no more jobs, let the running ones finish, then exit. Docker
+            # restarts the container (restart: unless-stopped) with every tmpfs empty.
+            drain_until = drain_until or now + DRAIN_SECONDS
+            if not BUSY_SINCE or now > drain_until:
+                log.critical("exiting, so that the container restarts with clean slots")
+                logging.shutdown()
+                os._exit(1)
+            time.sleep(POLL_SECONDS)
+            continue
+        # The healthcheck (docker-compose.yml): this loop runs and no slot is stuck in a job.
+        if now - last_beat >= 1 and all(now - since < DRAIN_SECONDS for since in BUSY_SINCE.values()):
+            HEARTBEAT.touch()
+            last_beat = now
         for job_dir in pending_jobs(claimed):
             try:
                 slot = free.get_nowait()
@@ -553,6 +603,7 @@ def main() -> None:
                 free.put(slot)
                 continue
             claimed.add(job_dir.name)
+            BUSY_SINCE[slot.number] = time.monotonic()
             threading.Thread(target=work, args=(slot, job_dir, free), daemon=True).start()
         time.sleep(POLL_SECONDS)
 

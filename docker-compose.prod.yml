@@ -82,6 +82,12 @@ services:
       - /work/out:size=16m,mode=0700,noexec,nosuid,nodev
     volumes:
       - runner_jobs:/srv/private/jobs
+    healthcheck:
+      test: ["CMD", "python", "-I", "-c", "import os, sys, time; sys.exit(time.time() - os.stat('/work/out/alive').st_mtime > 10)"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
 volumes:
   mysql_data:

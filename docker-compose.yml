@@ -92,6 +92,15 @@ services:
       - /work/out:size=16m,mode=0700,noexec,nosuid,nodev
     volumes:
       - runner_jobs:/srv/private/jobs
+    # Healthy while the supervisor's loop runs and no slot is stuck in a job: the supervisor
+    # touches /work/out/alive every second only then. A slot that cannot be cleaned up makes the
+    # supervisor exit, and the restart policy brings the runner back with empty slots.
+    healthcheck:
+      test: ["CMD", "python", "-I", "-c", "import os, sys, time; sys.exit(time.time() - os.stat('/work/out/alive').st_mtime > 10)"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
 volumes:
   mysql_data:

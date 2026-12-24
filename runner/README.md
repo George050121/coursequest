@@ -52,10 +52,18 @@ that group on to a job.
   raised to 1000, so the kernel kills job processes before the supervisor. A job can set its own
   score back to 0, the supervisor's, but not below (`docs/threat-model.md`, R5).
 - **Each job:** 30 s of wall-clock time (60 s for a hidden run). At the limit its process group
-  is killed and the run is `timeout`.
+  and its main process are killed, and the run is `timeout`. Killing the pid as well matters: a
+  job can move its main process into another process group, and every wait is bounded.
 - **After each job:** every process of the slot's users is killed (`kill(-1)` as that user, so
-  processes that left the group go too), and their folders are emptied. A slot that cannot be
-  cleaned is not used again until the container restarts.
+  processes that left the group go too), what the job printed is deleted from `/work/out`, and
+  the users' folders are emptied. Emptying gives back the rights a job took away (even
+  `chmod 0` on its home) and walks one folder at a time with `chdir`, so a tree deeper than
+  `PATH_MAX` is emptied too.
+- **Fail closed:** if a slot still cannot be cleaned, the supervisor takes no more jobs, lets the
+  running ones finish, and exits. Docker restarts the container (`restart: unless-stopped`) with
+  every tmpfs empty, so no job ever starts in a dirty slot and no slot is silently lost.
+- **Health:** the supervisor touches `/work/out/alive` every second while its loop runs and no
+  slot is stuck in a job; the container's healthcheck reads it.
 
 ## Tests
 
@@ -92,11 +100,16 @@ the threats in `docs/threat-model.md`.
   - Memory, processes and file size are limited.
   - An endless loop and a fork bomb are stopped and leave nothing behind.
   - A full workspace is emptied for the next job.
+- **No job can take a slot away or change other students' grades (R4, R5).** Each attack runs
+  twice, once per slot, and the runner must still run the next jobs:
+  - a main process that leaves its process group and sleeps still times out on time;
+  - a home folder locked with `chmod 0`, and a tree 5,000 folders deep, are still emptied;
+  - 10 MB of output left in `/work/out` does not turn the next hidden run into an error.
 
 ## Debugging
 
-The supervisor logs one line per job (`docker compose logs runner`). What the last job in each
-slot printed, including the app and grader output of a hidden run, is in `/work/out`:
+The supervisor logs one line per job (`docker compose logs runner`). What a running job prints,
+including the app and grader output of a hidden run, is in `/work/out` until the job ends:
 
 ```sh
 docker compose exec runner ls /work/out
