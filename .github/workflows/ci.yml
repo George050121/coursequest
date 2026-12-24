@@ -1,0 +1,82 @@
+# Fast checks on every push and pull request: lint, the backend and mission tests, the fairness
+# prompt check and the frontend. None of them needs credentials: the model is mocked
+# (MODEL_PROVIDER=mock) and the frontend tests mock the backend. The sandbox and the whole stack
+# run in sandbox.yml, against real containers.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Backend, missions and lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      MODEL_PROVIDER: mock
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install
+        run: pip install -r backend/requirements.txt pytest==8.3.4 ruff==0.12.0
+      - name: Ruff
+        run: ruff check --output-format=github backend runner eval e2e
+      - name: Backend tests (SQLite in memory, model mocked)
+        working-directory: backend
+        run: pytest -q
+      - name: ShelfShare's own tests (the codebase students work in)
+        working-directory: missions/shelfshare
+        run: python -m pytest -q -p no:cacheprovider
+      - name: Fairness check (the review prompt is identical across names and levels)
+        working-directory: eval
+        run: |
+          python fairness.py
+          python - <<'EOF'
+          import json, sys
+          groups = json.load(open("fairness-mock.json"))["groups"]
+          failing = [group["group"] for group in groups if not group["passed"]]
+          sys.exit(f"fairness groups differ: {failing}" if failing else 0)
+          EOF
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint (ESLint, then the design check)
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Production build
+        run: npx vite build

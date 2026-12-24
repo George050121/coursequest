@@ -10,6 +10,8 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/George050121/coursequest/actions/workflows/ci.yml"><img src="https://github.com/George050121/coursequest/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/George050121/coursequest/actions/workflows/sandbox.yml"><img src="https://github.com/George050121/coursequest/actions/workflows/sandbox.yml/badge.svg?branch=main&event=push" alt="Sandbox"></a>
   <img src="https://img.shields.io/badge/Python-3.12-3776AB" alt="Python 3.12">
   <img src="https://img.shields.io/badge/FastAPI-0.115.6-009688" alt="FastAPI 0.115.6">
   <img src="https://img.shields.io/badge/React-19.3.1-149ECA" alt="React 19.3.1">
@@ -239,7 +241,7 @@ Two rules shaped how CourseQuest uses AI. **Rule 1: the AI does only open-ended 
 | Pass or fail, and promotion? | A fixed rule in code, run on every read |
 | Is a score wrong? | The instructor, with a reason the student sees. The rules then run again |
 
-Student code cannot fake a passing hidden run: the hidden tests run as a separate user in a container with no network, and the score is the grader's JUnit report, which student code cannot read or write ([`runner/`](runner/README.md)).
+Student code cannot fake a passing hidden run: the hidden tests run as a separate user in a container with no network, and the score is the grader's JUnit report, which student code cannot read or write ([`runner/`](runner/README.md)). The runner's attack tests run against the real, locked-down container in GitHub Actions on every push and every week ([`sandbox.yml`](.github/workflows/sandbox.yml)).
 
 <details>
 <summary>Every guard, and the code behind it</summary>
@@ -406,7 +408,7 @@ One run of 26 cases is a checkpoint, not a benchmark. The fix guard matches exac
 
 From the proposal, never started: the promotion badge as an Open Badges 3.0 credential, mission activity recorded as xAPI statements, the job-switch challenge (a bug hunt in a second, unfamiliar codebase), inline review comments on diff lines, and a second career track, for example Data Engineer.
 
-There is also no CI smoke-test job. The runner tests run only by hand, and `/api/health` does not check the runner.
+`/api/health` does not check the runner.
 
 **Two ideas for interview practice.** These are ideas, not features. Neither is built.
 - Rosa asks follow-up questions about M1 and M2 pull requests too, as she does in M3, so a student explains their code under questions.
@@ -483,7 +485,7 @@ INSTRUCTOR_INVITE_CODE=dev .venv/bin/uvicorn app.main:app --reload
 
 ### Tests
 
-No CI runs on this GitHub repository, so run the checks yourself. No check needs credentials: the backend tests mock the model, and the frontend tests mock the backend.
+GitHub Actions runs every check below on each push and pull request: lint and the unit tests in [`ci.yml`](.github/workflows/ci.yml); the runner's attack tests and an end-to-end run of the whole stack in [`sandbox.yml`](.github/workflows/sandbox.yml). No check needs credentials: the backend tests mock the model, and the frontend tests mock the backend.
 
 <details>
 <summary>The commands</summary>
@@ -500,6 +502,9 @@ backend/.venv/bin/pip install ruff && backend/.venv/bin/ruff check backend runne
 # The runner's isolation and attack cases: they start the real container, with no network,
 # and try to escape it (about a minute)
 docker compose -f docker-compose.yml -f runner/tests/compose.yml run --rm --build runner-tests
+# End to end, with the stack from `docker compose up -d --build --wait` and the invite code from .env:
+# a student's Run tests through nginx, the backend and the runner
+INSTRUCTOR_INVITE_CODE=<your code> python3 e2e/smoke.py http://127.0.0.1:8080
 ```
 
 `cd backend && .venv/bin/pytest tests/test_mission_content.py` checks the missions themselves: the starting code passes its own tests and fails the hidden tests, the reference fix passes all of them, and a partial M2 fix still fails the hidden tests.
@@ -533,6 +538,8 @@ GitLab CI deployed CourseQuest from [`.gitlab-ci.yml`](.gitlab-ci.yml). On every
 | `nginx/` | The web server, and the image that builds the frontend into it |
 | `eval/` | The evaluation cases, the scripts and the results |
 | `deploy/`, `docker-compose.prod.yml` | The VM setup and the stack it runs |
+| `.github/workflows/` | GitHub Actions: lint and unit tests (`ci.yml`); the runner's attack tests and the end-to-end run (`sandbox.yml`) |
+| `e2e/` | The end-to-end smoke test: one student's Run tests through the whole stack |
 | `.gitlab-ci.yml` | A copy of the GitLab pipeline we used, with placeholders and the deploy turned off: lint, tests, SAST, secret detection, build and deploy. Nothing runs it on GitHub |
 | `docs/` | The [proposal](docs/proposal.md), with its [mock-ups](docs/mockups/README.md) of Nov 18–19; the final [specification](docs/spec.md); the [design rules](docs/design.md) the interface follows; the [evaluation](docs/evaluation.md); the [threat model](docs/threat-model.md); the made-up [sample syllabus](docs/sample-syllabus.md); and the screenshots and the demo in this README (`docs/screenshots/`) |
 
@@ -550,7 +557,7 @@ Jingxue Jie and Yanhao Ding built CourseQuest as their final project for CS 639 
 Each of us reviewed the other's merge requests in the course's GitLab repository. This GitHub repository is a one-commit copy of it, with some course files left out, so that history is not here.
 
 - **Jingxue Jie:** the first proposal and its HTML mock-ups; the backend skeleton and data model; the mission world (ShelfShare, M1 to M3, with their reference fixes and hidden tests); course setup and RAG; the AI agents Maya, Dev and Rosa; the review, pass and promotion rules, with flags and overrides; the dashboard API; the evaluation; the spec.
-- **Yanhao Ding:** the classmate interview and research citations in the proposal, and the PNG exports of the mock-ups; the frontend, its screens and the design system with its design check; the attempts API; the test runner; the spec sections on the test runner, the attempt and test-run shapes, the editor and the rate limits; the web service in Compose, the frontend CI jobs, and the build and deploy jobs for Google Cloud; the switch to Gemini 3.5 Flash; the threat model; the README.
+- **Yanhao Ding:** the classmate interview and research citations in the proposal, and the PNG exports of the mock-ups; the frontend, its screens and the design system with its design check; the attempts API; the test runner; the spec sections on the test runner, the attempt and test-run shapes, the editor and the rate limits; the web service in Compose, the frontend CI jobs, and the build and deploy jobs for Google Cloud; the switch to Gemini 3.5 Flash; the threat model; the README. After the course: the GitHub Actions workflows and the end-to-end smoke test.
 
 </details>
 
@@ -561,7 +568,7 @@ Each of us reviewed the other's merge requests in the course's GitLab repository
 - **Earlier work.** `nginx/Dockerfile` and `nginx/nginx.conf` follow the nginx files of Yanhao's earlier project in the same course, adapted. Those files came from the course's template.
 - **Frontend:** React, React Router, TypeScript and Vite; CodeMirror 6 and Lezer, for the editor; Vitest, Testing Library, jsdom and ESLint; the fonts Schibsted Grotesk, Source Serif 4 and Commit Mono, through Fontsource, under the SIL Open Font License.
 - **Backend:** FastAPI, Uvicorn and Pydantic; SQLAlchemy and PyMySQL; PyJWT and cryptography; httpx, python-multipart and pypdf; Google's Gen AI SDK (`google-genai`); pytest and Ruff.
-- **Infrastructure:** MySQL, nginx, Docker, GitLab CI, and Google Cloud (Compute Engine, Vertex AI).
+- **Infrastructure:** MySQL, nginx, Docker, GitLab CI (the course deploy), GitHub Actions, and Google Cloud (Compute Engine, Vertex AI).
 - **AI assistance.** We used Claude Code (Anthropic) to write code, documents and reviews, GitHub Copilot for code, and ChatGPT to compare project ideas before the project started.
 
 All of these are used under their own open-source licenses or terms of service.
