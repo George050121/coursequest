@@ -545,3 +545,99 @@ def test_fork_bomb_is_stopped_and_the_runner_keeps_working():
     assert run.status in ("timeout", "failed", "error")
     check_nothing_is_left()
     assert jobs.run(jobs.visible("M1")).status == "passed"
+
+
+# --- no job can take a slot away -----------------------------------------------------------------
+# Each attack runs twice, because jobs one after another take the two slots in turn. If a slot
+# were lost, the runner would be down to one slot, then none, and the last run would get "busy".
+
+LEAVE_GROUP = r"""
+import os
+import time
+
+
+def test_leave_the_process_group():
+    child = os.fork()
+    if child == 0:
+        os.setpgid(0, 0)
+        time.sleep(3600)
+        os._exit(0)
+    os.setpgid(child, child)
+    os.setpgid(0, child)  # pytest moves into its child's group: the group it started in is empty
+    time.sleep(3600)  # sleeping uses no CPU time, so RLIMIT_CPU never ends it
+"""
+
+
+def test_a_job_that_leaves_its_process_group_still_times_out():
+    path = "backend/tests/test_leave_group.py"
+    for _ in range(2):
+        run = jobs.run(jobs.visible("M1", {path: LEAVE_GROUP}, tests=[path], timeout=3))
+        assert run.status == "timeout"
+        assert run.duration_ms < 10_000
+    check_nothing_is_left()
+    assert jobs.run(jobs.visible("M1")).status == "passed"
+
+
+LOCK_HOME = r"""
+import os
+
+
+def test_lock_the_home_folder():
+    os.chmod(os.environ["HOME"], 0)
+"""
+
+DEEP_TREE = r"""
+import os
+
+
+def test_a_tree_deeper_than_a_path_can_name():
+    os.chdir(os.environ["HOME"])
+    for _ in range(5000):  # 10,000 characters deep: more than PATH_MAX and the recursion limit
+        os.mkdir("d")
+        os.chdir("d")
+    with open("leaf", "w") as file:
+        file.write("x")
+    os.chmod(".", 0)
+"""
+
+
+@pytest.mark.parametrize("attack", [LOCK_HOME, DEEP_TREE], ids=["locked-home", "deep-tree"])
+def test_a_workspace_the_job_made_hard_to_delete_is_still_emptied(attack):
+    path = "backend/tests/test_hard_to_delete.py"
+    for _ in range(2):
+        jobs.run(jobs.visible("M1", {path: attack}, tests=[path]))
+    for _ in range(2):
+        path = "backend/tests/test_clean.py"
+        run = jobs.run(jobs.visible("M1", {path: CLEAN}, tests=[path]))
+        assert run.status == "passed", run.output
+
+
+# What a job prints goes to /work/out, one tmpfs for both slots (16 MB). A job may fill its own
+# output file up to the 10 MB file limit; that must not outlive the job.
+FLOOD_OUTPUT = r"""
+import atexit
+import os
+
+
+def flood():  # after pytest has given the real stdout back
+    chunk = b"x" * (1024 * 1024)
+    for _ in range(12):
+        os.write(1, chunk)
+
+
+atexit.register(flood)
+
+
+def test_quiet():
+    pass
+"""
+
+
+def test_output_a_job_leaves_behind_does_not_change_the_next_grades():
+    path = "backend/tests/test_flood.py"
+    for _ in range(2):
+        jobs.run(jobs.visible("M1", {path: FLOOD_OUTPUT}, tests=[path]))
+    reference = missions.load_mission("M1").reference_files()
+    for _ in range(2):
+        run = jobs.run(jobs.hidden("M1", reference))
+        assert run.status == "passed", run.tests
