@@ -71,8 +71,10 @@ log = logging.getLogger("runner")
 
 # Set when a slot could not be cleaned up: main() stops taking jobs and exits (fail closed).
 BROKEN = threading.Event()
-# Slot number -> when its job started, for the slots running a job.
+# Slot number -> when its job started, for the slots running a job. The main loop reads it while
+# work() threads remove their slot, so every use holds BUSY_LOCK.
 BUSY_SINCE: dict[int, float] = {}
+BUSY_LOCK = threading.Lock()
 
 
 class BadJob(ValueError):
@@ -560,7 +562,8 @@ def work(slot: Slot, job_dir: Path, free: "queue.Queue[Slot]") -> None:
             # Never give the next job a slot that may still hold this job's files or processes.
             log.exception("slot %s could not be cleaned up; the runner will restart", slot.number)
             BROKEN.set()
-        BUSY_SINCE.pop(slot.number, None)
+        with BUSY_LOCK:
+            BUSY_SINCE.pop(slot.number, None)
         if not BROKEN.is_set():
             free.put(slot)
 
@@ -584,14 +587,18 @@ def main() -> None:
             # Fail closed: take no more jobs, let the running ones finish, then exit. Docker
             # restarts the container (restart: unless-stopped) with every tmpfs empty.
             drain_until = drain_until or now + DRAIN_SECONDS
-            if not BUSY_SINCE or now > drain_until:
+            with BUSY_LOCK:
+                idle = not BUSY_SINCE
+            if idle or now > drain_until:
                 log.critical("exiting, so that the container restarts with clean slots")
                 logging.shutdown()
                 os._exit(1)
             time.sleep(POLL_SECONDS)
             continue
         # The healthcheck (docker-compose.yml): this loop runs and no slot is stuck in a job.
-        if now - last_beat >= 1 and all(now - since < DRAIN_SECONDS for since in BUSY_SINCE.values()):
+        with BUSY_LOCK:
+            oldest = min(BUSY_SINCE.values(), default=now)
+        if now - last_beat >= 1 and now - oldest < DRAIN_SECONDS:
             HEARTBEAT.touch()
             last_beat = now
         for job_dir in pending_jobs(claimed):
@@ -603,7 +610,8 @@ def main() -> None:
                 free.put(slot)
                 continue
             claimed.add(job_dir.name)
-            BUSY_SINCE[slot.number] = time.monotonic()
+            with BUSY_LOCK:
+                BUSY_SINCE[slot.number] = time.monotonic()
             threading.Thread(target=work, args=(slot, job_dir, free), daemon=True).start()
         time.sleep(POLL_SECONDS)
 
