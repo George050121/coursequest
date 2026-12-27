@@ -1,0 +1,10 @@
+# Lint settings for the benchmarks, the same rules as runner/pyproject.toml.
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]

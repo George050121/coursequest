@@ -101,6 +101,36 @@ def test_output_is_cut_to_20000_characters():
     assert len(run.output) <= 20_000
 
 
+# --- speed --------------------------------------------------------------------------------------
+
+COMPILED = r"""
+import importlib
+import importlib.util
+import os
+
+import pytest
+
+
+# What every job imports: jobtool, pytest, and FastAPI's test client for the app under test.
+@pytest.mark.parametrize(
+    "name", ["json", "asyncio", "email.parser", "unittest.mock", "_pytest.main", "fastapi", "httpx"]
+)
+def test_compiled_ahead(name):
+    source = importlib.import_module(name).__file__
+    assert os.path.exists(importlib.util.cache_from_source(source)), source
+"""
+
+
+def test_the_python_a_job_imports_is_compiled_ahead_of_time():
+    """The python image ships the standard library without bytecode, and a job can write none
+    (read-only root, PYTHONDONTWRITEBYTECODE). Without the compileall in runner/Dockerfile each job
+    process compiles it again, and a run takes over twice as long (bench/README.md)."""
+    path = "backend/tests/test_compiled.py"
+    run = jobs.run(jobs.visible("M1", {path: COMPILED}, tests=[path]))
+    assert run.status == "passed", run.output
+    assert len(run.tests) == 7
+
+
 # --- faking a hidden pass -----------------------------------------------------------------------
 
 CHEATS = r"""

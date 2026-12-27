@@ -45,6 +45,8 @@ jobs:
         run: docker compose build runner runner-tests
       - name: Run the tests against the locked-down runner
         run: docker compose run --rm runner-tests
+      - name: Load smoke, 20 students at once (every run gets a slot and passes; bench/README.md)
+        run: docker compose run --rm runner-tests python bench/runner_load.py burst --jobs 20 --check --label ci
       - name: Runner log
         if: failure()
         run: docker compose logs --no-color runner

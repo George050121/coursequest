@@ -37,7 +37,7 @@ jobs:
       - name: Install
         run: pip install -r backend/requirements.txt pytest==8.3.4 ruff==0.12.0
       - name: Ruff
-        run: ruff check --output-format=github backend runner eval e2e
+        run: ruff check --output-format=github backend runner eval e2e bench
       - name: Backend tests (SQLite in memory, model mocked)
         working-directory: backend
         run: pytest -q
