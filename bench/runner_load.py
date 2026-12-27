@@ -1,10 +1,10 @@
 """Load test for the test runner: hands jobs over the way the backend does, many at once, and
 measures how long each waits for a slot, how long it runs, and how many jobs finish per second.
 
-Run it against the real, locked-down runner (bench/README.md):
+Run it against the real, locked-down runner, in its own Compose project (bench/README.md):
 
-    docker compose -f docker-compose.yml -f runner/tests/compose.yml run --rm runner-tests \
-        python bench/runner_load.py burst --jobs 30 --kind visible
+    docker compose -p coursequest-bench -f docker-compose.yml -f runner/tests/compose.yml \
+        run --rm runner-tests python bench/runner_load.py burst --jobs 30 --kind visible
 
 Two scenarios:
 - burst: N students press Run tests at the same moment (a lab section starting a mission).
@@ -66,7 +66,17 @@ def wait_for(path: Path, seconds: float) -> bool:
 
 
 def run_one(job: dict) -> dict:
-    """Hands one job over and waits for it, as RunnerClient.run does, with timings."""
+    """Hands one job over and waits for it, with timings. Never raises: anything that goes wrong
+    (an unreadable result, a full volume) is an "error" outcome, so every job is counted."""
+    submitted = time.time()
+    try:
+        return hand_over(job)
+    except Exception as error:
+        return {"outcome": "error", "error": repr(error), "submitted": submitted}
+
+
+def hand_over(job: dict) -> dict:
+    """Hands one job over and waits for it, as RunnerClient.run does."""
     job_dir = JOBS_DIR / uuid.uuid4().hex
     job_dir.mkdir()
     job_dir.chmod(0o770)
@@ -115,10 +125,14 @@ def summarize(name: str, runs: list[dict], seconds: float) -> dict:
         "ok": len(ok),
         "busy": sum(r["outcome"] == "busy" for r in runs),
         "no_answer": sum(r["outcome"] == "no answer" for r in runs),
+        "errors": sum(r["outcome"] == "error" for r in runs),
         "not_passed": sum(r["status"] != "passed" for r in ok),
         "seconds": round(seconds, 2),
         "throughput_per_s": round(len(ok) / seconds, 3) if seconds else None,
     }
+    errors = [r["error"] for r in runs if r["outcome"] == "error"]
+    if errors:
+        summary["first_error"] = errors[0]
     for key in ("wait", "service", "total"):
         values = [r[key] for r in ok]
         if values:
@@ -147,7 +161,7 @@ def burst(job: dict, jobs: int) -> tuple[list[dict], float]:
         thread.start()
     for thread in threads:
         thread.join()
-    first = min(r["submitted"] for r in runs)
+    first = min((r["submitted"] for r in runs), default=0.0)
     last = max((r["done"] for r in runs if r["outcome"] == "ok"), default=first)
     return runs, last - first
 
@@ -204,10 +218,14 @@ def main() -> None:
     summary = {"label": args.label, **summarize(name, runs, seconds)}
     json.dump(summary, sys.stdout)
     sys.stdout.write("\n")
-    if args.check and not (
-        summary["jobs"] and summary["ok"] == summary["jobs"] and not summary["not_passed"]
-    ):
+    if args.check and not passed_check(summary, args.jobs if args.scenario == "burst" else None):
         sys.exit(1)
+
+
+def passed_check(summary: dict, expected: int | None) -> bool:
+    """Every job handed over was counted, got a slot, came back and passed."""
+    counted = summary["jobs"] > 0 and (expected is None or summary["jobs"] == expected)
+    return counted and summary["ok"] == summary["jobs"] and not summary["not_passed"]
 
 
 if __name__ == "__main__":

@@ -1,10 +1,11 @@
 """How long a Python process takes to start and import what a job step needs, inside the runner
 image. Each job starts several of these (bench/README.md), so this is time every run pays.
 
-Run it in the image with the runner's limits, so nothing can write bytecode:
+Run it in the runner image with the runner's limits, so nothing can write bytecode. With the image
+built as in bench/README.md ("Reproduce"):
 
     docker run --rm --read-only --network none --cpus 1 \
-        -v "$PWD/bench/startup.py:/startup.py:ro" coursequest-runner python /startup.py
+        -v "$PWD/bench/startup.py:/startup.py:ro" coursequest-bench-runner python /startup.py
 """
 
 import statistics

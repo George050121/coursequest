@@ -118,20 +118,22 @@ The local sandbox suite (`runner/tests`) also went from 67 s to 41 s.
 
 ## Reproduce
 
-From the repository root, with Docker:
+From the repository root, with Docker. The `bench` helper keeps everything in its own Compose
+project, `coursequest-bench`, so the last line removes only the bench's runner and volume, never a
+CourseQuest stack or database you run from the same folder:
 
 ```sh
-export COMPOSE_PROJECT_NAME=coursequest COMPOSE_FILE=docker-compose.yml:runner/tests/compose.yml
-docker compose build runner runner-tests
-docker compose up -d --wait runner
+bench() { docker compose -p coursequest-bench -f docker-compose.yml -f runner/tests/compose.yml "$@"; }
+bench build runner runner-tests
+bench up -d --wait runner
 
-docker compose run --rm runner-tests python bench/runner_load.py closed --clients 4 --seconds 45
-docker compose run --rm runner-tests python bench/runner_load.py burst --jobs 30 --kind hidden
+bench run --rm runner-tests python bench/runner_load.py closed --clients 4 --seconds 45
+bench run --rm runner-tests python bench/runner_load.py burst --jobs 30 --kind hidden
 
 docker run --rm --read-only --network none --cpus 1 \
-    -v "$PWD/bench/startup.py:/startup.py:ro" coursequest-runner python /startup.py
+    -v "$PWD/bench/startup.py:/startup.py:ro" coursequest-bench-runner python /startup.py
 
-docker compose down --volumes
+bench down --volumes
 ```
 
 `runner_load.py --check` exits with 1 unless every job got a slot and passed. The Sandbox workflow
