@@ -308,7 +308,7 @@ flowchart LR
 - **runner** runs student code and the hidden tests, and nothing else. It has `network_mode: none`, a read-only root file system, `cap_drop: [ALL]` with only SETUID, SETGID and KILL added back, and `no-new-privileges`. It gets 1 CPU, 1 GB of memory and 256 processes. See [`runner/README.md`](runner/README.md).
 - **Vertex AI** is called by the backend only. On the course VM, the backend used the VM's service account, so there was no key file.
 
-The backend hands a job to the runner through the shared volume `runner_jobs`: it writes `job.json`, and the runner writes `started`, then `result.json`. At most 2 jobs run at once, for at most 30 s each, or 60 s for a hidden run. A job that waits more than 30 s for a free slot gets a 503.
+The backend hands a job to the runner through the shared volume `runner_jobs`: it writes `job.json`, and the runner writes `started`, then `result.json`. At most 2 jobs run at once, for at most 30 s each, or 60 s for a hidden run. A job that waits more than 30 s for a free slot gets a 503. In the benchmark the runner served about 2.5 visible runs a second, and 70 students pressing Run tests at the same moment all got a result. [`bench/README.md`](bench/README.md) has the measurements, and how precompiling Python's standard library made each run 2.6 times faster.
 
 When a student submits M1 or M2, the runner runs the hidden tests and the student's tests on the starting code. Then Rosa reviews, code checks her answer, scores the hidden-tests item and applies the pass rule. The dashboard and the promotion are computed from the best attempts, after the instructor's changes. [`docs/spec.md`](docs/spec.md) has the details: screens, endpoints, the data model, the AI pipeline and the test runner.
 

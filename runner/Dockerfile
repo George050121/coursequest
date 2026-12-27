@@ -8,6 +8,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY requirements.txt /opt/runner/requirements.txt
 RUN pip install --no-cache-dir -r /opt/runner/requirements.txt
 
+# The python image deletes the standard library's bytecode, and at run time the root file system
+# is read-only and jobs run with PYTHONDONTWRITEBYTECODE. Without this, every process of every
+# job compiles json, asyncio, email and the rest from source again: a jobtool step took 58 ms
+# instead of 14, and pytest with FastAPI 372 ms instead of 142 (bench/README.md).
+RUN python -m compileall -q -j 0 /usr/local/lib/python3.12
+
 # Two job slots. Each has a student (runs the student's code), a grader (runs the hidden tests)
 # and a group the two share for the app's database and socket. The uids and gids must match the
 # tmpfs mounts in docker-compose.yml.
@@ -27,5 +33,6 @@ RUN set -eux; \
 RUN install -d -m 0700 /srv/private && install -d -o 10001 -g 10001 -m 0770 /srv/private/jobs
 
 COPY supervisor.py jobtool.py grader_conftest.py /opt/runner/
+RUN python -m compileall -q /opt/runner
 
 CMD ["python", "-I", "-B", "/opt/runner/supervisor.py"]
