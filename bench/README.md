@@ -137,5 +137,7 @@ bench down --volumes
 ```
 
 `runner_load.py --check` exits with 1 unless every job got a slot and passed. The Sandbox workflow
-uses it for a 20-student burst on every pull request, so the script cannot rot. That run checks
-only that nothing failed; CI machines are too noisy for its timings to mean much.
+uses it for a 10-student burst on every pull request, so the script cannot rot. That run checks
+only that nothing failed. Its timings mean little: a hosted runner ran each job about three times
+slower than the machine above, and they vary from run to run. 10 jobs keep the last one well
+inside the 30 s claim timeout there.
