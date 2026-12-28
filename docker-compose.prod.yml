@@ -72,6 +72,13 @@ services:
     cpus: 1
     mem_limit: 1g
     pids_limit: 256
+    ipc: none
+    sysctls:
+      fs.mqueue.queues_max: 0
+      kernel.msgmni: 0
+      kernel.sem: "0 0 0 0"
+      kernel.shmmax: 0
+      kernel.shmall: 0
     tmpfs:
       - /work/s1:size=64m,mode=0700,uid=41001,gid=41001,noexec,nosuid,nodev
       - /work/g1:size=16m,mode=0700,uid=42001,gid=42001,noexec,nosuid,nodev

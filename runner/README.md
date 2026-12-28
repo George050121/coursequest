@@ -47,6 +47,10 @@ that group on to a job.
 ## Limits
 
 - **Container:** no network, read-only root file system, 1 CPU, 1 GB of memory, 256 processes.
+  No shared memory and no message queues: `ipc: none` leaves out `/dev/shm`, and sysctls set
+  POSIX message queues and System V shared memory, semaphores and message queues to zero. They
+  would outlive a job and be open to the next one, and nothing a job needs uses them. A job can
+  create files only in its own folder.
 - **Each job process** (set by `jobtool.py exec`): 512 MB of address space, 64 processes per
   user, 10 MB per written file, CPU time a little over the job's time limit. Its OOM score is
   raised to 1000, so the kernel kills job processes before the supervisor. A job can set its own
@@ -87,6 +91,8 @@ the threats in `docs/threat-model.md`.
     most 500 characters.
 - **Reading or touching what it should not (R1, R3, R4):**
   - The app cannot read the hidden tests, the jobs, another slot or `/work/out`.
+  - Walking the whole file system, the only folder where it can create a file is its own. It
+    cannot make shared memory or a message queue of any kind.
   - While the hidden tests run, it cannot look into the grader or the supervisor (their memory,
     environment, open files or folders), or kill them.
   - There is no network: no IPv4 or IPv6 route, no metadata server, no DNS, nothing on local
@@ -104,7 +110,9 @@ the threats in `docs/threat-model.md`.
   twice, once per slot, and the runner must still run the next jobs:
   - a main process that leaves its process group and sleeps still times out on time;
   - a home folder locked with `chmod 0`, and a tree 5,000 folders deep, are still emptied;
-  - 10 MB of output left in `/work/out` does not turn the next hidden run into an error.
+  - 10 MB of output left in `/work/out` does not turn the next hidden run into an error;
+  - shared memory, semaphores and message queues left with mode 0666 are not there for the
+    next job.
 
 ## Debugging
 

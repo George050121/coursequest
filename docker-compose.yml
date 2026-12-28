@@ -80,6 +80,18 @@ services:
     cpus: 1
     mem_limit: 1g
     pids_limit: 256
+    # No shared memory and no message queues. Both outlive the job that made them, and reset()
+    # cannot see them, so a job could leave data there for the next student. `ipc: none` leaves
+    # out /dev/shm, and the sysctls stop POSIX message queues and System V shared memory,
+    # semaphores and message queues. Jobs do not need any of them; multiprocessing in student
+    # code does not work here.
+    ipc: none
+    sysctls:
+      fs.mqueue.queues_max: 0
+      kernel.msgmni: 0
+      kernel.sem: "0 0 0 0"
+      kernel.shmmax: 0
+      kernel.shmall: 0
     # One tmpfs per job user, so each starts empty, owned by its user, with a size limit. The
     # uids and gids are the ones runner/Dockerfile creates.
     tmpfs:

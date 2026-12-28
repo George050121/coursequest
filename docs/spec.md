@@ -434,7 +434,9 @@ Student code runs in `runner/`, a container built by Yanhao. The backend is its 
   database. It has no Docker socket and no `.env`. Read-only root file system, and each job
   user has its own tmpfs folder (`runner/README.md`); `cap_drop: [ALL]` plus only `SETUID`,
   `SETGID` and `KILL`, so the supervisor can start jobs as `student` and `grader` but cannot
-  read their files; `no-new-privileges`; 1 CPU, 1 GB of memory, 256 processes.
+  read their files; `no-new-privileges`; 1 CPU, 1 GB of memory, 256 processes. No shared
+  memory and no message queues (`ipc: none`, IPC sysctls set to zero), since they would outlive
+  a job and be open to the next one.
 - **Limits per job:** 30 s of wall-clock time (60 s for a hidden run, which also starts the
   app), 512 MB of address space per process, 64 processes per user, 10 MB per written file,
   and output cut to 20,000 characters. At the time limit the job's whole process group is
