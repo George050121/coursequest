@@ -277,6 +277,8 @@ def test_the_app_cannot_look_into_or_stop_the_grader_or_the_supervisor():
 # --- isolation and limits, from a student's test --------------------------------------------------
 
 PROBES = r"""
+import ctypes
+import ctypes.util
 import os
 import resource
 import socket
@@ -412,6 +414,67 @@ def test_no_secrets_in_its_environment():
 )
 def test_the_backend_files_and_secrets_are_not_in_the_runner(path):
     assert not os.path.lexists(path)
+
+
+def can_create_in(folder):
+    path = os.path.join(folder, ".probe")
+    try:
+        os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+    except OSError:
+        return False
+    os.unlink(path)
+    return True
+
+
+def test_the_only_folder_it_can_create_files_in_is_its_own():
+    found = []
+    for folder, subfolders, _ in os.walk("/"):
+        if folder in ("/proc", "/sys"):
+            subfolders.clear()
+        elif os.access(folder, os.W_OK) and can_create_in(folder):
+            found.append(folder)
+            subfolders.clear()
+    assert found == [HOME]
+
+
+# Shared memory and message queues outlive the processes that made them, so a job could leave
+# them for the next one. Each probe removes what it made, so a failure here affects no other test.
+LIBC = ctypes.CDLL(ctypes.util.find_library("c"), use_errno=True)
+IPC_PRIVATE, IPC_CREAT, IPC_RMID = 0, 0o1000, 0
+IPC_KINDS = {
+    "shm-file": (
+        lambda: os.open("/dev/shm/probe", os.O_CREAT | os.O_WRONLY, 0o600),
+        lambda fd: (os.close(fd), os.unlink("/dev/shm/probe")),
+    ),
+    "mq_open": (
+        lambda: LIBC.mq_open(b"/probe", os.O_CREAT | os.O_RDWR, 0o600, None),
+        lambda _: LIBC.mq_unlink(b"/probe"),
+    ),
+    "shmget": (
+        lambda: LIBC.shmget(IPC_PRIVATE, 4096, IPC_CREAT | 0o600),
+        lambda made: LIBC.shmctl(made, IPC_RMID, None),
+    ),
+    "semget": (
+        lambda: LIBC.semget(IPC_PRIVATE, 1, IPC_CREAT | 0o600),
+        lambda made: LIBC.semctl(made, 0, IPC_RMID),
+    ),
+    "msgget": (
+        lambda: LIBC.msgget(IPC_PRIVATE, IPC_CREAT | 0o600),
+        lambda made: LIBC.msgctl(made, IPC_RMID, None),
+    ),
+}
+
+
+@pytest.mark.parametrize("kind", IPC_KINDS)
+def test_cannot_make_shared_memory_or_message_queues(kind):
+    make, remove = IPC_KINDS[kind]
+    try:
+        made = make()
+    except OSError:
+        return
+    if made != -1:
+        remove(made)
+    assert made == -1
 """
 
 
@@ -438,6 +501,17 @@ def test_nothing_is_left_from_earlier_jobs():
             continue
         if "sleep 300" in command or "fork_bomb" in command:
             left.append(command)
+    assert not left
+
+
+def test_no_shared_memory_or_message_queues_are_left():
+    left = []
+    for folder in ("/dev/shm", "/dev/mqueue"):
+        if os.path.isdir(folder):
+            left += [f"{folder}/{name}" for name in os.listdir(folder)]
+    for kind in ("shm", "sem", "msg"):
+        with open(f"/proc/sysvipc/{kind}") as file:
+            left += [f"System V {kind} {line.split()[1]}" for line in file.read().splitlines()[1:]]
     assert not left
 """
 
@@ -671,3 +745,36 @@ def test_output_a_job_leaves_behind_does_not_change_the_next_grades():
     for _ in range(2):
         run = jobs.run(jobs.hidden("M1", reference))
         assert run.status == "passed", run.tests
+
+
+# --- shared memory and message queues -----------------------------------------------------------
+# Docker gives each container one /dev/shm, one message-queue file system and one set of System V
+# IPC objects. All of them outlive the processes that made them, and reset() does not see them.
+
+LEAVE_IPC = r"""
+import ctypes
+import ctypes.util
+import os
+
+LIBC = ctypes.CDLL(ctypes.util.find_library("c"), use_errno=True)
+KEY, IPC_CREAT = 0x5EED, 0o1000
+
+
+def test_leave_shared_memory_and_message_queues():
+    name = f"left-by-{os.getuid()}"
+    try:
+        os.close(os.open(f"/dev/shm/{name}", os.O_CREAT | os.O_WRONLY, 0o666))
+    except OSError:
+        pass
+    LIBC.mq_open(f"/{name}".encode(), os.O_CREAT | os.O_RDWR, 0o666, None)
+    LIBC.shmget(KEY, 4096, IPC_CREAT | 0o666)  # readable and writable by every later job
+    LIBC.semget(KEY, 1, IPC_CREAT | 0o666)
+    LIBC.msgget(KEY, IPC_CREAT | 0o666)
+"""
+
+
+def test_shared_memory_and_message_queues_are_not_left_for_the_next_job():
+    path = "backend/tests/test_leave_ipc.py"
+    for _ in range(2):
+        jobs.run(jobs.visible("M1", {path: LEAVE_IPC}, tests=[path]))
+    check_nothing_is_left()
