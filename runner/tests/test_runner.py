@@ -427,14 +427,20 @@ def can_create_in(folder):
 
 
 def test_the_only_folder_it_can_create_files_in_is_its_own():
-    found = []
-    for folder, subfolders, _ in os.walk("/"):
+    # The walk cannot see into folders the job cannot list, so it also tries those folders and
+    # every mount point: /srv/private/jobs, for one, is under /srv/private, which it cannot list.
+    found, unlisted = set(), []
+    for folder, subfolders, _ in os.walk("/", onerror=lambda error: unlisted.append(error.filename)):
         if folder in ("/proc", "/sys"):
             subfolders.clear()
-        elif os.access(folder, os.W_OK) and can_create_in(folder):
-            found.append(folder)
+        elif can_create_in(folder):
+            found.add(folder)
             subfolders.clear()
-    assert found == [HOME]
+    with open("/proc/mounts") as file:
+        mounts = [line.split()[1] for line in file]
+    found.update(folder for folder in unlisted + mounts if can_create_in(folder))
+    assert sorted(found) == [HOME]
+    assert "/srv/private/jobs" in mounts and "/work/out" in unlisted  # the extra places were tried
 
 
 # Shared memory and message queues outlive the processes that made them, so a job could leave
